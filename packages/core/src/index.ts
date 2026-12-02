@@ -79,3 +79,6 @@ export function diff(
 ): DiffResult {
   return diffSnapshots(previous, current, ruleSet);
 }
+
+export { scanGeo, inspectGeoHtml, GEO_BOTS } from "./geo.js";
+export type { GeoReport, GeoPage, GeoCheck, GeoScanOptions } from "./geo.js";

@@ -256,12 +256,13 @@ test("bundled stdio server negotiates MCP and advertises the complete tool set",
     child.once("close", resolve);
   });
   assert.equal(exitCode, 0, stderr);
-  assert.match(stderr, /^\[seo-crawl-audit:mcp\] MCP server 0\.19\.0 is running on stdio\. Waiting for client requests; press Ctrl\+C to stop\.\n$/);
+  assert.match(stderr, /^\[seo-crawl-audit:mcp\] MCP server 0\.20\.0 is running on stdio\. Waiting for client requests; press Ctrl\+C to stop\.\n$/);
   const responses = stdout.trim().split("\n").map(JSON.parse);
-  assert.equal(responses[0].result.serverInfo.version, "0.19.0");
+  assert.equal(responses[0].result.serverInfo.version, "0.20.0");
   assert.deepEqual(responses[1].result.tools.map((tool) => tool.name).sort(), [
     "seo_audit_check",
     "seo_audit_compare",
+    "seo_audit_geo",
     "seo_audit_history",
     "seo_audit_issues",
     "seo_audit_plan",
@@ -287,7 +288,7 @@ test("repository development entrypoint starts the MCP server", async () => {
   });
   assert.equal(exitCode, 0, stderr);
   assert.equal(stdout, "");
-  assert.match(stderr, /MCP server 0\.19\.0 is running on stdio/);
+  assert.match(stderr, /MCP server 0\.20\.0 is running on stdio/);
 });
 
 // Exercise Windows path semantics without touching a network share or requiring Windows.

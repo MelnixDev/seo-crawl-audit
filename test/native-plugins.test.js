@@ -115,7 +115,7 @@ for (const adapter of ['codex','claude-code','claude-desktop']) test(`${adapter}
   const initialized=await client.request('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:adapter,version:'1'}});
   assert.equal(initialized.serverInfo.version,(await json('package.json')).version);
   client.child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
-  assert.equal((await client.request('tools/list')).tools.length,8);
+  assert.equal((await client.request('tools/list')).tools.length,9);
   assert.ok(initialized.instructions.includes(root));
   if(adapter==='codex') {
     assert.equal((await client.tool('seo_audit_scan',{workspace:'/another-project',url:'https://example.com'})).isError,true);
@@ -124,6 +124,12 @@ for (const adapter of ['codex','claude-code','claude-desktop']) test(`${adapter}
   const binding=adapter==='codex'?{workspace:root}:{};
   const common={...binding,url:`http://127.0.0.1:${http.address().port}/`,sitemap:'none',delay:0,maxPages:1};
   assert.equal(value(await client.tool('seo_audit_plan',common)).mode,'links');
+  const geo=value(await client.tool('seo_audit_geo',{...binding,urls:[common.url],checkAiFiles:false}));
+  assert.equal(geo.report.pages.length,1);
+  assert.equal(geo.report.pages[0].httpStatus,200);
+  assert.equal(geo.report.aiFiles.length,0);
+  assert.equal(geo.report.pages[0].checks.filter(check=>check.id==='geo-robots').length,6);
+
   const scan=value(await client.tool('seo_audit_scan',{...common,output:'baseline.json',report:'scan.html'}));
   assert.equal(scan.pages,1);
   assert.equal(scan.artifacts.snapshot,'baseline.json');

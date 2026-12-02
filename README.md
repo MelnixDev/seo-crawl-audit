@@ -763,3 +763,7 @@ Older snapshots without URL policy metadata are read as legacy strip observation
 ### Non-interactive page budgets
 
 Non-TTY and `--json` scans honor the resolved `maxPages` from configuration (or saved configuration where applicable); without a supplied limit the safe default is 100. Explicit `--pages N`/`--max-pages N` or intentional `--all` override that budget. An interactive menu selection is also an explicit user choice. Limits are capped by the discovered candidate count when a sitemap is available.
+
+### GEO technical checks
+
+Use the opt-in `seo_audit_geo` MCP tool for explicit same-origin URLs. It checks declared bot policies, challenge markers, snippet restrictions, semantic content and attribution, structured-data syntax/shapes, and optional AI guidance files. Missing `llms.txt` is advisory, never a requirement. See [GEO checks and limitations](docs/geo.md).
