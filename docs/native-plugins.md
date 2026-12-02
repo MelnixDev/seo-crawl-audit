@@ -1,6 +1,6 @@
 # Native plugins: Codex, Claude Code and Claude Desktop
 
-One package supplies the existing eight-tool STDIO MCP server and the existing
+One package supplies the existing nine-tool STDIO MCP server and the existing
 SEO workflow skill. There is no second crawler, service account, hosted API,
 runtime npm install, or upload of crawl artifacts. Crawling makes requests to the
 selected site; snapshots and reports remain in the configured workspace. Tool
@@ -10,12 +10,12 @@ returned as artifact paths.
 ## Release assets
 
 The native packages are separate GitHub release assets; the npm CLI tarball does
-**not** contain these native distributions. Download version 0.17.4 here:
+**not** contain these native distributions. Download version 0.20.0 here:
 
-- [Codex / Claude Code ZIP](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.17.4/seo-crawl-audit-0.17.4-codex-claude-code.zip)
-- [ZIP SHA-256](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.17.4/seo-crawl-audit-0.17.4-codex-claude-code.zip.sha256)
-- [Claude Desktop MCPB](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.17.4/seo-crawl-audit-0.17.4-claude-desktop.mcpb)
-- [MCPB SHA-256](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.17.4/seo-crawl-audit-0.17.4-claude-desktop.mcpb.sha256)
+- [Codex / Claude Code ZIP](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.20.0/seo-crawl-audit-0.20.0-codex-claude-code.zip)
+- [ZIP SHA-256](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.20.0/seo-crawl-audit-0.20.0-codex-claude-code.zip.sha256)
+- [Claude Desktop MCPB](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.20.0/seo-crawl-audit-0.20.0-claude-desktop.mcpb)
+- [MCPB SHA-256](https://github.com/MelnixDev/seo-crawl-audit/releases/download/v0.20.0/seo-crawl-audit-0.20.0-claude-desktop.mcpb.sha256)
 
 Verify the downloaded archive against its matching checksum before
 unpacking/opening it. Published 0.16.1 remains immutable.
@@ -33,8 +33,8 @@ This builds the existing engine first, copies its exact bundled MCP and shared
 skill into `plugins/seo-crawl-audit`, validates portable schemas and the official
 MCPB manifest, and writes these installable artifacts to `native-plugin-dist/`:
 
-- `seo-crawl-audit-0.17.4-codex-claude-code.zip`
-- `seo-crawl-audit-0.17.4-claude-desktop.mcpb`
+- `seo-crawl-audit-0.20.0-codex-claude-code.zip`
+- `seo-crawl-audit-0.20.0-claude-desktop.mcpb`
 - one `.sha256` checksum file per archive
 
 Run `npm run plugins:release-assets` after capture/review to assemble the exact GitHub-upload directory with notes, media, evidence and SHA256SUMS. This step does not publish anything.
@@ -218,14 +218,14 @@ CODEX_NATIVE_TEST_BINARY=/absolute/path/to/codex node --test test/native-codex-l
 ```
 
 Build first. This optional integration test installs the generated plugin,
-checks skill and eight-tool discovery, runs a one-page fixture scan with an
+checks skill and nine-tool discovery, runs a one-page fixture scan with an
 empty inherited client PATH, and rejects a mismatched workspace. Without the
 explicit binary path, the test is skipped; standalone STDIO tests alone do not
 prove native loader compatibility.
 
 ## Verification limits
 
-`plugins:test` exercises actual JSON-RPC STDIO initialize, eight-tool discovery,
+`plugins:test` exercises actual JSON-RPC STDIO initialize, nine-tool discovery,
 plan, fixture HTTP scan, paginated issues, report generation, traversal/symlink
 rejection and workspace configuration/update handling through each manifest's
 launch adapter. Codex uses the supported bare `node` command and its configured server PATH

@@ -34,6 +34,7 @@ test("locks the documented core function surface", () => {
     "DEFAULT_CONFIG_FILE",
     "DEFAULT_SCAN_CONFIG",
     "ENGINE_VERSION",
+    "GEO_BOTS",
     "RULE_SET_VERSION",
     "audit",
     "buildHistorySeries",
@@ -45,6 +46,7 @@ test("locks the documented core function surface", () => {
     "diff",
     "getRuleDefinitions",
     "groupIssuesByTemplate",
+    "inspectGeoHtml",
     "migrateSnapshot",
     "planRetry",
     "planScan",
@@ -52,6 +54,7 @@ test("locks the documented core function surface", () => {
     "resolveConfig",
     "retryOutcome",
     "scan",
+    "scanGeo",
     "selectRetryUrls",
     "validateConfig",
   ]);

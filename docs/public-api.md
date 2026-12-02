@@ -174,3 +174,15 @@ config file, saved baseline, then safe defaults.
 ## Targeted retry (0.18.0)
 
 `selectRetryUrls(snapshots, { statuses?, networkErrors? })` selects observed failures without network access. `planRetry(snapshots, { statuses?, networkErrors?, config?, fetch?, signal? })` refreshes robots only for a nonempty selection and returns a bounded retry plan for `scan`. `retryOutcome(pages)` counts recovered, still-failing and blocked pages. The resulting snapshot carries `retry` provenance and remains a subset (`truncated: true`), even when every selected page completes. See [retry semantics](retry.md).
+
+## `scanGeo(urls, options?)` and `inspectGeoHtml(url, html, status?, headers?)`
+
+Opt-in GEO observations are separate from the standard SEO issue lifecycle.
+`scanGeo` accepts 1–100 explicit same-origin HTTP(S) URLs and optional `fetch`,
+`signal`, `timeout`, `delay`, and `checkAiFiles` settings. It respects robots.txt,
+uses ordinary scanner requests and refuses cross-origin redirects. It returns a
+`GeoReport` with per-page checks and optional AI guidance file observations.
+`inspectGeoHtml` is the offline equivalent for one HTML response (lower-case
+header names). `GEO_BOTS` lists the six declared robots agents checked.
+See [GEO checks](geo.md) for statuses and interpretation limits. Neither API
+proves real-bot access, Google indexing, schema.org compliance or AI visibility.

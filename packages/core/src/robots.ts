@@ -56,14 +56,16 @@ export function parseRobots(body: string, userAgent: string): RobotsRule[] {
       if (value) current.agents.push(value.toLowerCase());
       continue;
     }
-    if (current && (field === "allow" || field === "disallow") && value) {
-      current.rules.push({ type: field, path: value });
+    if (current && (field === "allow" || field === "disallow")) {
+      if (value) current.rules.push({ type: field, path: value });
       current.hasRules = true;
     }
   }
   const normalizedAgent = userAgent.toLowerCase();
   const specific = groups.filter((group) => group.agents.some((agent) => agent !== "*" && normalizedAgent.includes(agent)));
-  const matching = specific.length > 0 ? specific : groups.filter((group) => group.agents.includes("*"));
+  const specificity = (group: RobotsGroup): number => Math.max(0, ...group.agents.filter(agent => agent !== "*" && normalizedAgent.includes(agent)).map(agent => agent.length));
+  const longest = Math.max(0, ...specific.map(specificity));
+  const matching = specific.length > 0 ? specific.filter(group => specificity(group) === longest) : groups.filter((group) => group.agents.includes("*"));
   return matching.flatMap((group) => group.rules);
 }
 

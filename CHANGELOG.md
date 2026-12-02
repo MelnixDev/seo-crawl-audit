@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 — 2026-12-02
+
+- Add opt-in `seo_audit_geo` MCP checks for explicit same-origin URLs: per-bot robots policy, HTTP/challenge, canonical/snippet directives, semantic content, attribution and structured-data syntax/shapes.
+- Check optional llms.txt and llms-full.txt as recommendations, never requirements. Report unknown observations explicitly; no real-bot access or AI visibility claims.
+- Fix robots group precedence and empty directive boundaries; distinguish passive Cloudflare scripts from challenge responses.
+
 ## 0.19.0 — 2026-11-28
 
 - Add an offline `seo-audit demo` with a before-and-after preview comparison and two local HTML reports.
