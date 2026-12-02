@@ -118,3 +118,12 @@ test('GEO resolves canonical declarations using the first valid document base',(
  const q=inspectGeoHtml('https://example.com/article','<base href="javascript:alert(1)"><link rel="canonical" href="entry">');
  assert.equal(find(q,'geo-canonical').evidence.resolved,'https://example.com/entry');
 });
+
+test('HTML fallback at robots.txt is unknown, never proof that every bot is allowed',async()=>{
+ let calls=0;
+ const report=await scanGeo(['https://example.com/article'],{delay:0,fetch:async()=>{calls++;return new Response('<!doctype html><html><title>Just a moment...</title></html>',{headers:{'content-type':'text/html'}});}});
+ assert.equal(calls,1);
+ assert.equal(report.pages[0].httpStatus,null);
+ assert.equal(find(report.pages[0],'geo-robots').status,'unknown');
+ assert.equal(find(report.pages[0],'geo-robots').evidence.allowed,null);
+});

@@ -112,7 +112,8 @@ export async function scanGeo(urls: string[], options: GeoScanOptions = {}): Pro
   };
   const policy = { fetch: boundedFetch, timeout: options.timeout ?? 10000, maxRedirects: 5, retries: 0, signal: options.signal, gate };
   const robots = await fetchRobots(origin, { ...policy, userAgent: DEFAULT_USER_AGENT, requestGate: gate });
-  const robotsKnown = robots.status !== null && (robots.status >= 200 && robots.status < 300 || robots.status >= 400 && robots.status < 500 && robots.status !== 429) && !robots.error;
+  const robotsDocument = robots.status === null || robots.status >= 300 || !/<(?:!doctype|html|head|body)\b/i.test(robots.body);
+  const robotsKnown = robotsDocument && robots.status !== null && (robots.status >= 200 && robots.status < 300 || robots.status >= 400 && robots.status < 500 && robots.status !== 429) && !robots.error;
   const robotsChecks = (url: string): GeoCheck[] => GEO_BOTS.map(bot => ({ id: "geo-robots", status: !robotsKnown ? "unknown" : isAllowedByRobots(url, { rules: robots.status !== null && robots.status >= 200 && robots.status < 300 ? parseRobots(robots.body, bot) : [], denyAll: robots.denyAll }) ? "pass" : "recommendation", message: "Declared robots.txt policy only; not verified bot access. Training restrictions may be intentional.", evidence: { bot, robotsStatus: robots.status, allowed: robotsKnown ? isAllowedByRobots(url, { rules: robots.status !== null && robots.status >= 200 && robots.status < 300 ? parseRobots(robots.body, bot) : [], denyAll: robots.denyAll }) : null } }));
   async function request(url: string, ai = false): Promise<GeoPage> {
     const checks = ai ? [] : robotsChecks(url);
