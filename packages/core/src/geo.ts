@@ -54,8 +54,15 @@ export function inspectGeoHtml(url: string, html: string, status = 200, headers:
     add("geo-content", "unknown", "Empty response; HTML content unavailable");
     return { url, httpStatus: status, checks };
   }
+  let base = url;
+  try {
+    if (seo.baseHref !== null) {
+      const declaredBase = new URL(seo.baseHref, url);
+      if (!/^(?:data|javascript):$/.test(declaredBase.protocol)) base = declaredBase.href;
+    }
+  } catch { /* Invalid base elements fall back to the response URL. */ }
   let canonical: string | null = null;
-  try { if (seo.canonical) { const u = new URL(seo.canonical, url); if (/^https?:$/.test(u.protocol)) canonical = u.href; } } catch { /* Invalid declarations are reported below. */ }
+  try { if (seo.canonical) { const u = new URL(seo.canonical, base); if (/^https?:$/.test(u.protocol)) canonical = u.href; } } catch { /* Invalid declarations are reported below. */ }
   add("geo-canonical", canonical ? "pass" : "recommendation", canonical ? "Canonical declaration observed; target not independently checked" : "Review missing or invalid canonical declaration", { declared: seo.canonical, resolved: canonical, crossOrigin: canonical ? new URL(canonical).origin !== new URL(url).origin : null });
   const directives = all.filter(n => n.tagName === "meta" && /^(robots|googlebot|bingbot)$/i.test(attr(n, "name") ?? "")).map(n => ({ agent: attr(n, "name"), value: attr(n, "content") ?? "" }));
   if (headers["x-robots-tag"]) directives.push({ agent: "X-Robots-Tag", value: headers["x-robots-tag"] });

@@ -111,3 +111,10 @@ test('passive Cloudflare challenge-platform script alone is not a blocked page',
  assert.equal(find(p,'geo-challenge').status,'pass');
  assert.equal(find(p,'geo-main-content').status,'pass');
 });
+
+test('GEO resolves canonical declarations using the first valid document base',()=>{
+ const p=inspectGeoHtml('https://example.com/article','<base href="/section/"><link rel="canonical" href="entry">');
+ assert.equal(find(p,'geo-canonical').evidence.resolved,'https://example.com/section/entry');
+ const q=inspectGeoHtml('https://example.com/article','<base href="javascript:alert(1)"><link rel="canonical" href="entry">');
+ assert.equal(find(q,'geo-canonical').evidence.resolved,'https://example.com/entry');
+});
