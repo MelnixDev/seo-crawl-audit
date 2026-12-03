@@ -1,5 +1,26 @@
 import { createHash } from "node:crypto";
 
+const HEADER_ORIGINS_ENV = "SEO_AUDIT_MCP_HEADER_ORIGINS";
+
+function configuredHeaderOrigin(variableName: string): string {
+  const invalidMapping = `${HEADER_ORIGINS_ENV} must contain a JSON object mapping header variables to HTTP(S) origins`;
+  let origins: unknown;
+  try { origins = JSON.parse(process.env[HEADER_ORIGINS_ENV] ?? "{}"); }
+  catch { throw new Error(invalidMapping); }
+  if (!origins || typeof origins !== "object" || Array.isArray(origins)) throw new Error(invalidMapping);
+  if (!Object.hasOwn(origins, variableName)) {
+    throw new Error(`no allowed origin configured for ${variableName} in ${HEADER_ORIGINS_ENV}`);
+  }
+
+  const value = (origins as Record<string, unknown>)[variableName];
+  if (typeof value !== "string" || !URL.canParse(value)) throw new Error(invalidMapping);
+  const url = new URL(value);
+  if ((url.protocol !== "https:" && url.protocol !== "http:") || url.href !== `${url.origin}/`) {
+    throw new Error(invalidMapping);
+  }
+  return url.origin;
+}
+
 export function headersFromEnvironment(variableName: string | undefined): Record<string, string> {
   if (!variableName) return {};
   const encoded = process.env[variableName];
@@ -19,12 +40,16 @@ export function headersFromEnvironment(variableName: string | undefined): Record
 }
 
 export function requestFetch(variableName: string | undefined, targetUrl: string, baseFetch: typeof globalThis.fetch = globalThis.fetch): typeof globalThis.fetch {
+  if (!variableName) return baseFetch;
+  const allowedOrigin = configuredHeaderOrigin(variableName);
+  if (new URL(targetUrl).origin !== allowedOrigin) {
+    throw new Error(`target origin is not allowed for ${variableName} in ${HEADER_ORIGINS_ENV}`);
+  }
   const headers = headersFromEnvironment(variableName);
   if (Object.keys(headers).length === 0) return baseFetch;
-  const targetOrigin = new URL(targetUrl).origin;
   return (input, init) => {
     const requestUrl = input instanceof Request ? input.url : String(input);
-    if (new URL(requestUrl).origin !== targetOrigin) return baseFetch(input, init);
+    if (new URL(requestUrl).origin !== allowedOrigin) return baseFetch(input, init);
     const merged = new Headers(input instanceof Request ? input.headers : undefined);
     new Headers(init?.headers).forEach((value, name) => merged.set(name, value));
     for (const [name, value] of Object.entries(headers)) merged.set(name, value);

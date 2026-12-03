@@ -16,7 +16,7 @@ const common = {
   includeQuery: z.boolean().optional(),
   trailingSlash: z.enum(["preserve", "strip"]).optional(),
   respectRobots: z.boolean().optional(),
-  headersEnv: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional().describe("Name of a JSON environment variable containing same-origin request headers; values are never returned"),
+  headersEnv: z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*$/).optional().describe("Name of a server-configured request header profile bound to the target origin in SEO_AUDIT_MCP_HEADER_ORIGINS"),
 };
 const retry = {
   retryFrom: z.union([z.string(), z.array(z.string()).min(1).max(1000)]).optional().describe("Local source snapshot(s): recheck only their HTTP/network failures without link or sitemap discovery"),

@@ -45,6 +45,12 @@ seo-audit compare \
   --preview-headers-env SEO_AUDIT_PREVIEW_HEADERS
 ```
 
+## MCP
+
+An authenticated MCP tool call requires a server-side mapping from its
+`headersEnv` profile to the allowed origin. See
+[authenticated MCP scans](agent-integration.md#authenticated-mcp-scans).
+
 ## GitHub Action
 
 Save the complete JSON object as a GitHub Actions secret, for example

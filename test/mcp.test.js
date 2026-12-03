@@ -18,7 +18,9 @@ import { toolError, toolResult } from "../packages/mcp/dist/result.js";
 import { assertRealWorkspacePath, workspacePath, insideWorkspace } from "../packages/mcp/dist/paths.js";
 import { authenticatedCheckpointPath, headersFromEnvironment } from "../packages/mcp/dist/request-headers.js";
 import { migrateSnapshot } from "../packages/core/dist/index.js";
-import { writeHistorySnapshot } from "../packages/core/dist/node.js";
+import { writeHistorySnapshot, writeSnapshot } from "../packages/core/dist/node.js";
+
+const headerOriginsEnv = "SEO_AUDIT_MCP_HEADER_ORIGINS";
 
 test("MCP history tool returns compact local trends without absolute paths", async () => {
   const root = await mkdtemp(join(tmpdir(), "seo-mcp-history-"));
@@ -190,6 +192,7 @@ test("MCP validates the authenticated checkpoint path after namespacing", async 
   const checkpoint = authenticatedCheckpointPath(join(root, "checkpoint.ndjson"), "SEO_AUDIT_MCP_HEADERS");
   await symlink(outside, checkpoint, process.platform === "win32" ? "junction" : "dir");
   process.env.SEO_AUDIT_MCP_HEADERS = "{}";
+  process.env[headerOriginsEnv] = JSON.stringify({ SEO_AUDIT_MCP_HEADERS: "https://example.com" });
   try {
     await assert.rejects(scanTool({ root, fetch: siteFetch() }, {
       url: "https://example.com/",
@@ -201,6 +204,7 @@ test("MCP validates the authenticated checkpoint path after namespacing", async 
     }), /symlink/);
   } finally {
     delete process.env.SEO_AUDIT_MCP_HEADERS;
+    delete process.env[headerOriginsEnv];
   }
 });
 
@@ -210,6 +214,7 @@ test("MCP authenticated requests stay same-origin and never return secret values
   const site = "https://example.com";
   const robotsProvider = "https://policy.example";
   process.env.SEO_AUDIT_MCP_TEST_HEADERS = JSON.stringify({ Authorization: `Bearer ${secret}`, "X-Preview-Key": secret });
+  process.env[headerOriginsEnv] = JSON.stringify({ SEO_AUDIT_MCP_TEST_HEADERS: `${site}:443/` });
   const seen = [];
   const fetch = async (input, init) => {
     const url = new URL(String(input));
@@ -229,6 +234,70 @@ test("MCP authenticated requests stay same-origin and never return secret values
     assert.equal(headersFromEnvironment(undefined).Authorization, undefined);
   } finally {
     delete process.env.SEO_AUDIT_MCP_TEST_HEADERS;
+    delete process.env[headerOriginsEnv];
+  }
+});
+
+test("MCP rejects a credential profile on unauthorized origins before making requests", async () => {
+  const root = await mkdtemp(join(tmpdir(), "seo-audit-mcp-origin-"));
+  const site = "https://preview.example:8443";
+  const headersEnv = "SEO_AUDIT_MCP_TEST_HEADERS";
+  const baseline = migrateSnapshot({ schemaVersion: 1, startUrl: `${site}/`, pages: [{ url: `${site}/`, status: 503 }] });
+  await writeSnapshot(join(root, "baseline.json"), baseline);
+  let requests = 0;
+  const context = { root, fetch: async () => { requests += 1; return new Response(null, { status: 404 }); } };
+
+  // An invalid credential value makes it observable if validation reads it too early.
+  process.env[headersEnv] = "invalid credentials";
+  process.env[headerOriginsEnv] = JSON.stringify({ [headersEnv]: site });
+  try {
+    for (const url of ["https://other.example:8443/", "https://preview.example/", "http://preview.example:8443/"]) {
+      const input = { url, headersEnv };
+      await assert.rejects(planTool(context, input), /target origin is not allowed/);
+      await assert.rejects(scanTool(context, input), /target origin is not allowed/);
+      await assert.rejects(checkTool(context, { ...input, baseline: "baseline.json" }), /target origin is not allowed/);
+      await assert.rejects(scanTool(context, { ...input, retryFrom: "baseline.json" }), /target origin is not allowed/);
+    }
+    assert.equal(requests, 0);
+  } finally {
+    delete process.env[headersEnv];
+    delete process.env[headerOriginsEnv];
+  }
+});
+
+test("MCP requires an explicit origin mapping for authenticated requests", async () => {
+  const root = await mkdtemp(join(tmpdir(), "seo-audit-mcp-mapping-"));
+  const headersEnv = "SEO_AUDIT_MCP_TEST_HEADERS";
+  const site = "https://preview.example";
+  let requests = 0;
+  const context = {
+    root,
+    fetch: async () => { requests += 1; return new Response("User-agent: *\nAllow: /\n"); },
+  };
+  const input = { url: `${site}/`, sitemap: "none", headersEnv };
+  process.env[headersEnv] = "invalid credentials";
+  try {
+    delete process.env[headerOriginsEnv];
+    await assert.rejects(planTool(context, input), /no allowed origin configured/);
+    process.env[headerOriginsEnv] = JSON.stringify({ OTHER_PROFILE: site });
+    await assert.rejects(planTool(context, input), /no allowed origin configured/);
+    for (const value of [
+      "{invalid JSON",
+      "[]",
+      JSON.stringify({ [headersEnv]: 42 }),
+      JSON.stringify({ [headersEnv]: `${site}/path` }),
+      JSON.stringify({ [headersEnv]: `${site}/?q=1` }),
+      JSON.stringify({ [headersEnv]: "file:///tmp/site" }),
+    ]) {
+      process.env[headerOriginsEnv] = value;
+      await assert.rejects(planTool(context, input), /must contain a JSON object mapping header variables/);
+    }
+    assert.equal(requests, 0);
+    assert.equal((await planTool(context, { url: input.url, sitemap: input.sitemap })).mode, "links");
+    assert.equal(requests, 1);
+  } finally {
+    delete process.env[headersEnv];
+    delete process.env[headerOriginsEnv];
   }
 });
 

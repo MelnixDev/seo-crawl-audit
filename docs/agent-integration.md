@@ -43,6 +43,25 @@ returning absolute paths or full snapshots. See [local trends](local-trends.md).
 
 All artifact paths are workspace-bound. Robots are respected by default, partial
 comparisons are marked incomplete, and request headers are never returned in
-tool output. For authenticated sites, set a JSON environment variable in the
-agent process and pass only its name as `headersEnv`; same-origin isolation keeps
-those values away from external redirects and sitemap hosts.
+tool output.
+
+### Authenticated MCP scans
+
+Set both variables in the trusted environment that launches the MCP server.
+
+```bash
+export SEO_AUDIT_PREVIEW_HEADERS='{"Authorization":"Bearer replace-me"}'
+export SEO_AUDIT_MCP_HEADER_ORIGINS='{"SEO_AUDIT_PREVIEW_HEADERS":"https://preview.example.com"}'
+```
+
+In the tool call, pass `SEO_AUDIT_PREVIEW_HEADERS` as `headersEnv` and use a
+target URL on `https://preview.example.com`. Each profile allows one origin.
+The scheme, hostname, and port must match. Use the site origin alone in the
+mapping, such as `https://preview.example.com:8443`. Redirects and sitemap
+requests to other origins omit the private headers.
+
+Existing authenticated MCP setups need the origin mapping before calling a
+tool with `headersEnv`. If a profile is missing or the target origin differs,
+the tool fails before making requests. Public scans omit `headersEnv`.
+Keep credentials and this mapping in the server's environment, outside the
+scanned workspace. Restart the server after changing its environment.
