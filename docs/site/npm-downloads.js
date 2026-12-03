@@ -1,21 +1,61 @@
+const npmPackage = 'seo-crawl-audit';
+const npmFirstPublication = '2026-08-02';
+const npmDownloadsEndpoint = 'https://api.npmjs.org/downloads/point';
+const dayMs = 24 * 60 * 60 * 1000;
+const daysPerRequest = 365;
+
+function npmStatsUrl(period) {
+  return `${npmDownloadsEndpoint}/${period}/${npmPackage}`;
+}
+
+async function fetchNpmStats(period, signal) {
+  const response = await fetch(npmStatsUrl(period), {
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    signal,
+  });
+  if (!response.ok) throw new Error('npm download statistics are unavailable');
+
+  const stats = await response.json();
+  if (stats.package !== npmPackage || !Number.isSafeInteger(stats.downloads) || stats.downloads < 0) {
+    throw new Error('Invalid npm download statistics');
+  }
+  return stats;
+}
+
+function downloadPeriods(firstDay, lastDay) {
+  const periods = [];
+  for (let start = firstDay; start <= lastDay; start += daysPerRequest * dayMs) {
+    const end = Math.min(start + (daysPerRequest - 1) * dayMs, lastDay);
+    periods.push({
+      start: new Date(start).toISOString().slice(0, 10),
+      end: new Date(end).toISOString().slice(0, 10),
+    });
+  }
+  return periods;
+}
+
 async function refreshNpmDownloads(card) {
   const count = card.querySelector('.npm-downloads-count');
   const date = card.querySelector('time');
 
   try {
-    const response = await fetch(card.href, {
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-      signal: AbortSignal.timeout(5000),
-    });
-    if (!response.ok) return;
-
-    const { package: name, downloads, end } = await response.json();
-    if (name !== 'seo-crawl-audit' || !Number.isSafeInteger(downloads) || downloads < 0 ||
-        typeof end !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(end) || end < date.dateTime) return;
-
+    const signal = AbortSignal.timeout(5000);
+    const { end } = await fetchNpmStats('last-day', signal);
+    if (typeof end !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(end) ||
+        end < npmFirstPublication || end < date.dateTime) return;
     const through = new Date(`${end}T00:00:00Z`);
-    if (Number.isNaN(through.getTime()) || through.toISOString().slice(0, 10) !== end) return;
+    if (Number.isNaN(through.getTime()) || through > new Date() ||
+        through.toISOString().slice(0, 10) !== end) return;
+
+    const periods = downloadPeriods(Date.parse(npmFirstPublication), through.getTime());
+    const totals = await Promise.all(periods.map(async ({ start, end }) => {
+      const stats = await fetchNpmStats(`${start}:${end}`, signal);
+      if (stats.start !== start || stats.end !== end) throw new Error('Incomplete npm download history');
+      return stats.downloads;
+    }));
+    const downloads = totals.reduce((total, subtotal) => total + subtotal, 0);
+    if (!Number.isSafeInteger(downloads)) return;
 
     count.textContent = new Intl.NumberFormat('en-US').format(downloads);
     date.textContent = new Intl.DateTimeFormat('en-US', {
@@ -23,6 +63,9 @@ async function refreshNpmDownloads(card) {
       timeZone: 'UTC',
     }).format(through);
     date.dateTime = end;
+    card.href = periods.length === 1
+      ? npmStatsUrl(`${npmFirstPublication}:${end}`)
+      : `https://www.npmjs.com/package/${npmPackage}`;
     card.classList.add('npm-downloads-updated');
   } catch {
     // Keep the dated snapshot if npm or the network is unavailable.
