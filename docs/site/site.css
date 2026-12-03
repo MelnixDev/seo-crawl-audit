@@ -82,6 +82,15 @@
   line-height: 1.1;
 }
 
+.npm-downloads-announced {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .npm-downloads-label,
 .npm-downloads-date {
   display: block;
@@ -92,7 +101,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .npm-downloads-updated .npm-downloads-arrow {
-    animation: npm-download-arrival 560ms both;
+    animation: npm-download-arrival 560ms 110ms both;
   }
 }
 

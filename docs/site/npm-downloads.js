@@ -35,8 +35,40 @@ function downloadPeriods(firstDay, lastDay) {
   return periods;
 }
 
+function showNpmDownloadCount(count, announcedCount, downloads) {
+  const formatter = new Intl.NumberFormat('en-US');
+  const total = formatter.format(downloads);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  announcedCount.textContent = total;
+
+  if (reducedMotion.matches || downloads === 0) {
+    count.textContent = total;
+    return;
+  }
+
+  const durationMs = 850;
+  let startedAt;
+  count.textContent = formatter.format(0);
+
+  function drawFrame(now) {
+    startedAt ??= now;
+    const progress = (now - startedAt) / durationMs;
+    if (progress >= 1 || reducedMotion.matches) {
+      count.textContent = total;
+      return;
+    }
+
+    const eased = 1 - (1 - progress) ** 3;
+    count.textContent = formatter.format(Math.floor(downloads * eased));
+    window.requestAnimationFrame(drawFrame);
+  }
+
+  window.requestAnimationFrame(drawFrame);
+}
+
 async function refreshNpmDownloads(card) {
   const count = card.querySelector('.npm-downloads-count');
+  const announcedCount = card.querySelector('.npm-downloads-announced');
   const date = card.querySelector('time');
 
   try {
@@ -57,7 +89,7 @@ async function refreshNpmDownloads(card) {
     const downloads = totals.reduce((total, subtotal) => total + subtotal, 0);
     if (!Number.isSafeInteger(downloads)) return;
 
-    count.textContent = new Intl.NumberFormat('en-US').format(downloads);
+    showNpmDownloadCount(count, announcedCount, downloads);
     date.textContent = new Intl.DateTimeFormat('en-US', {
       dateStyle: 'medium',
       timeZone: 'UTC',
