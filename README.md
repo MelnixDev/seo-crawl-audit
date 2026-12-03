@@ -39,8 +39,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.20.0**, with opt-in GEO checks and the offline SEO regression demo. See the
-[release notes](docs/releases/0.20.0.md) for exact verification and limitations.
+Current npm release: **0.20.1**, a security update for authenticated requests, gzip sitemaps, and the local UI. See the
+[release notes](docs/releases/0.20.1.md) for exact verification and limitations.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -646,7 +646,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.20.0
+      - uses: MelnixDev/seo-crawl-audit@v0.20.1
         id: seo
         with:
           url: https://preview.example.com/

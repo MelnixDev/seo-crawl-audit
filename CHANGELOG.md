@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.1 — 2026-12-03
+
+- Keep private request headers on the configured origin across `doctor` redirects.
+- Cap gzip sitemap output during decompression and apply the local UI origin check to all POST routes, including scan cancellation.
+- Require a server-side `SEO_AUDIT_MCP_HEADER_ORIGINS` binding for authenticated MCP profiles. The server validates the target before using credentials.
+
 ## 0.20.0 — 2026-12-02
 
 - Add opt-in `seo_audit_geo` MCP checks for explicit same-origin URLs: per-bot robots policy, HTTP/challenge, canonical/snippet directives, semantic content, attribution and structured-data syntax/shapes.
