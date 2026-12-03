@@ -31,3 +31,73 @@
     line-height: 1.12;
   }
 }
+
+.site-header nav {
+  align-items: center;
+}
+
+.github-link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -10px;
+  border-radius: var(--radius-control);
+}
+
+.github-link:hover {
+  background: var(--wash);
+}
+
+.npm-downloads {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding: 10px 16px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  text-decoration: none;
+}
+
+.npm-downloads:hover {
+  background: var(--wash);
+}
+
+.npm-downloads-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
+  color: var(--info);
+  background: var(--info-wash);
+}
+
+.npm-downloads-count {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.npm-downloads-label,
+.npm-downloads-date {
+  display: block;
+  color: var(--muted);
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .npm-downloads-updated .npm-downloads-arrow {
+    animation: npm-download-arrival 560ms both;
+  }
+}
+
+@keyframes npm-download-arrival {
+  0%, 100% { transform: translateY(0); }
+  24% { transform: translateY(-2px); animation-timing-function: cubic-bezier(.5, 0, .8, .45); }
+  62% { transform: translateY(2.5px); animation-timing-function: cubic-bezier(.15, .55, .4, 1); }
+}

@@ -7,9 +7,9 @@ const output = resolve(root, process.argv[2] ?? '_site');
 await mkdir(resolve(output, 'demo'), { recursive: true });
 const sourceRoot = resolve(root, 'docs/site');
 for (const path of [
-  'index.html', 'site.css', 'agent-prompt.js', 'robots.txt', 'sitemap.xml',
+  'index.html', 'site.css', 'agent-prompt.js', 'npm-downloads.js', 'robots.txt', 'sitemap.xml',
   'plugins/index.html', 'plugins/installation-prompts.js',
-  'media/logo.png', 'media/codex.svg', 'media/claude-color.svg',
+  'media/logo.png', 'media/codex.svg', 'media/claude-color.svg', 'media/github.svg',
   'media/CLIENT-ICONS-LICENSE.txt', 'media/native-demo-report.html',
   'media/native-report-pages.png', 'media/native-report-issues.png',
   'media/native-report-overview.png', 'media/native-workflow.mp4',

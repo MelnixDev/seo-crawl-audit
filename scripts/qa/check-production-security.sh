@@ -37,7 +37,7 @@ check() {
 }
 
 for path in / /plugins/ /demo/ /report.html /regression-demo/failed.html /regression-demo/passed.html \
-    /site.css /agent-prompt.js /plugins/installation-prompts.js /media/logo.png \
+    /site.css /agent-prompt.js /npm-downloads.js /plugins/installation-prompts.js /media/logo.png /media/github.svg \
     /media/native-report-pages.png /media/regression-demo-noindex.webp /robots.txt /sitemap.xml; do
   check 200 "$path"
 done
@@ -46,7 +46,7 @@ for path in /.htaccess /.env /.env.local /.git/HEAD /.git/config /backup.zip \
     /dump.sql /error.log /index.html.bak /index.html.old /.index.html.swp /.vscode/settings.json \
     /src/ /src/index.ts /config.json /seo-audit.config.json /.seo-guard.json \
     /package.json /package-lock.json /yarn.lock /pnpm-lock.yaml /node_modules/ \
-    /packages/cli/src/cli.ts /media/demo-fixture.mjs /agent-prompt.js.map /site.css.map \
+    /packages/cli/src/cli.ts /media/demo-fixture.mjs /agent-prompt.js.map /npm-downloads.js.map /site.css.map \
     /composer.json /composer.lock; do
   check '403|404' "$path"
 done
