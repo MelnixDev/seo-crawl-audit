@@ -207,15 +207,23 @@ test("MCP validates the authenticated checkpoint path after namespacing", async 
 test("MCP authenticated requests stay same-origin and never return secret values", async () => {
   const root = await mkdtemp(join(tmpdir(), "seo-audit-mcp-auth-"));
   const secret = "mcp-private-value";
-  process.env.SEO_AUDIT_MCP_TEST_HEADERS = JSON.stringify({ Authorization: `Bearer ${secret}` });
+  const site = "https://example.com";
+  const robotsProvider = "https://policy.example";
+  process.env.SEO_AUDIT_MCP_TEST_HEADERS = JSON.stringify({ Authorization: `Bearer ${secret}`, "X-Preview-Key": secret });
   const seen = [];
   const fetch = async (input, init) => {
-    seen.push({ url: String(input), authorization: new Headers(init?.headers).get("authorization") });
+    const url = new URL(String(input));
+    const headers = new Headers(init?.headers);
+    seen.push({ origin: url.origin, redirect: init.redirect, authorization: headers.get("authorization"), key: headers.get("x-preview-key") });
+    if (url.origin === site) return new Response(null, { status: 302, headers: { location: `${robotsProvider}/robots.txt` } });
     return new Response("User-agent: *\nAllow: /\n", { status: 200 });
   };
   try {
-    const result = await planTool({ root, fetch }, { url: "https://example.com/", sitemap: "none", headersEnv: "SEO_AUDIT_MCP_TEST_HEADERS" });
-    assert.equal(seen[0].authorization, `Bearer ${secret}`);
+    const result = await planTool({ root, fetch }, { url: `${site}/`, sitemap: "none", headersEnv: "SEO_AUDIT_MCP_TEST_HEADERS" });
+    assert.deepEqual(seen, [
+      { origin: site, redirect: "manual", authorization: `Bearer ${secret}`, key: secret },
+      { origin: robotsProvider, redirect: "manual", authorization: null, key: null },
+    ]);
     assert.doesNotMatch(JSON.stringify(result), new RegExp(secret));
     assert.match(authenticatedCheckpointPath("/tmp/checkpoint.ndjson", "SEO_AUDIT_MCP_TEST_HEADERS"), /\.auth-[a-f0-9]{12}\.ndjson$/);
     assert.equal(headersFromEnvironment(undefined).Authorization, undefined);

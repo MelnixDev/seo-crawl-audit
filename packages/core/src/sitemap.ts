@@ -42,8 +42,15 @@ function locations(value: unknown): string[] {
 
 function decodeSitemap(buffer: Buffer, url: string, contentType: string): string {
   const gzip = url.toLowerCase().endsWith(".gz") || contentType.includes("gzip") || (buffer[0] === 0x1f && buffer[1] === 0x8b);
-  const decoded = gzip ? gunzipSync(buffer) : buffer;
-  if (decoded.byteLength > MAX_SITEMAP_BYTES) throw new Error(`sitemap exceeds ${MAX_SITEMAP_BYTES} bytes after decompression: ${url}`);
+  let decoded = buffer;
+  if (gzip) {
+    try {
+      decoded = gunzipSync(buffer, { maxOutputLength: MAX_SITEMAP_BYTES });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ERR_BUFFER_TOO_LARGE") throw error;
+      throw new Error(`sitemap exceeds ${MAX_SITEMAP_BYTES} bytes after decompression: ${url}`, { cause: error });
+    }
+  }
   return decoded.toString("utf8").replace(/^\uFEFF/, "");
 }
 

@@ -132,6 +132,39 @@ test("doctor applies private headers without including them in diagnostics", asy
   assert.doesNotMatch(JSON.stringify(result), /doctor-secret/);
 });
 
+test("doctor attaches private headers only to same-origin homepage requests", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "seo-audit-doctor-redirect-"));
+  const site = "https://preview.example";
+  const publicSite = "https://public.example";
+  const headers = { "X-Preview-Key": "test-key", Authorization: "Bearer test-token" };
+  const requests = [];
+  const fetch = async (input, init) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/robots.txt") return new Response("User-agent: *\nAllow: /");
+    if (url.pathname.startsWith("/sitemap")) return new Response(null, { status: 404 });
+
+    const sent = new Headers(init.headers);
+    requests.push({
+      url: url.href,
+      redirect: init.redirect,
+      key: sent.get("x-preview-key"),
+      authorization: sent.get("authorization"),
+    });
+    if (url.pathname === "/") return new Response(null, { status: 302, headers: { location: "/canonical" } });
+    if (url.pathname === "/canonical") return new Response(null, { status: 302, headers: { location: `${publicSite}/landing` } });
+    return new Response("<h1>Landing</h1>", { headers: { "content-type": "text/html" } });
+  };
+
+  const result = await runDoctor({ directory, url: `${site}/`, requestHeaders: headers, fetch });
+  assert.equal(status(result, "homepage"), "pass");
+  assert.deepEqual(requests, [
+    { url: `${site}/`, redirect: "manual", key: headers["X-Preview-Key"], authorization: headers.Authorization },
+    { url: `${site}/canonical`, redirect: "manual", key: headers["X-Preview-Key"], authorization: headers.Authorization },
+    { url: `${publicSite}/landing`, redirect: "manual", key: null, authorization: null },
+  ]);
+  assert.doesNotMatch(JSON.stringify(result), /test-key|test-token/);
+});
+
 test("CLI doctor supports config URLs, offline checks, and JSON output", async (context) => {
   const directory = await mkdtemp(join(tmpdir(), "seo-audit-doctor-cli-"));
   await writeFile(join(directory, "seo-audit.config.json"), JSON.stringify({ url: "https://example.com/" }));

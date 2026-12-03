@@ -7,7 +7,7 @@ import {
   resolveConfig,
   type ScanConfigV1,
 } from "@seo-crawl-audit/core";
-import { findConfigFile, loadConfig } from "@seo-crawl-audit/core/node";
+import { fetchWithRetry, findConfigFile, loadConfig } from "@seo-crawl-audit/core/node";
 import type { CliValues } from "./args.js";
 import { fetchWithHeaders, headersFromEnvironment } from "./request-headers.js";
 
@@ -134,12 +134,16 @@ async function homepageCheck(
   signal?: AbortSignal,
 ): Promise<DoctorCheck> {
   try {
-    const response = await fetch(url, {
+    const { response } = await fetchWithRetry(url, {
       headers: {
         accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
         "user-agent": `SEO-Crawl-Audit-Doctor/${ENGINE_VERSION}`,
       },
-      redirect: "follow",
+    }, {
+      fetch,
+      retries: 0,
+      timeout: config.timeout,
+      maxRedirects: config.maxRedirects,
       signal: timeoutSignal(config.timeout, signal),
     });
     const contentType = response.headers.get("content-type") ?? "";

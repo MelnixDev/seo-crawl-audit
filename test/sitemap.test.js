@@ -108,3 +108,22 @@ test("loads a gzip sitemap with XML validation", async (context) => {
   });
   assert.deepEqual(result.urls, [`${origin}/one`]);
 });
+
+test("stops gzip sitemap decompression at the output limit", async () => {
+  const origin = "https://example.com";
+  const xml = `<urlset><url><loc>${origin}/one</loc></url></urlset>`;
+  const limit = 10 * 1024 * 1024;
+  const gzip = gzipSync(xml.padEnd(limit + 1));
+  const load = loadSitemapUrls(`${origin}/sitemap.xml.gz`, {
+    siteOrigin: origin,
+    timeout: 1_000,
+    userAgent: "test",
+    fetch: async () => new Response(gzip, { headers: { "content-type": "application/gzip" } }),
+  });
+
+  await assert.rejects(load, (error) => {
+    assert.match(error.message, /sitemap exceeds 10485760 bytes after decompression/);
+    assert.equal(error.cause?.code, "ERR_BUFFER_TOO_LARGE");
+    return true;
+  });
+});

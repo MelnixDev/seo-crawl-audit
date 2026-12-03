@@ -431,6 +431,25 @@ test("local UI rejects cross-origin scan requests", async (context) => {
   assert.equal(response.status, 403);
 });
 
+test("local UI applies its origin check to scan cancellation", async (context) => {
+  const directory = await mkdtemp(join(tmpdir(), "seo-audit-local-ui-cancel-origin-"));
+  const server = await createLocalUiServer({ directory, port: 0 });
+  context.after(() => server.close());
+  const origin = new URL(server.url).origin;
+  const cancel = (headers) => fetch(new URL("/api/cancel", server.url), { method: "POST", headers });
+
+  assert.equal((await cancel({ origin: "https://other.example" })).status, 403);
+  assert.equal((await cancel({ origin: origin.replace("http:", "https:") })).status, 403);
+  assert.equal((await cancel({ origin: "null" })).status, 403);
+  assert.equal((await cancel({ "sec-fetch-site": "cross-site" })).status, 403);
+
+  for (const headers of [{ origin }, {}]) {
+    const response = await cancel(headers);
+    assert.equal(response.status, 202);
+    assert.deepEqual(await response.json(), { status: "idle" });
+  }
+});
+
 test("serve opens the local URL with a platform-appropriate browser command", async () => {
   assert.deepEqual(browserLaunchCommand("http://127.0.0.1:4179/", "darwin"), {
     command: "open",

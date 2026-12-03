@@ -118,6 +118,7 @@ async function body(request: IncomingMessage): Promise<Record<string, unknown>> 
 export async function createLocalUiServer(options: LocalUiOptions = {}): Promise<LocalUiServer> {
   const host = options.host ?? "127.0.0.1";
   if (host !== "127.0.0.1" && host !== "::1") throw new Error("local UI may only bind to a loopback address");
+  const originHost = host === "::1" ? "[::1]" : host;
   const directory = resolve(options.directory ?? process.cwd());
   const snapshotPath = resolve(directory, ".seo-audit.json");
   const reportPath = resolve(directory, "seo-audit-report.html");
@@ -226,6 +227,17 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
     try {
       const requestUrl = new URL(request.url ?? "/", `http://${request.headers.host ?? "127.0.0.1"}`);
       const path = requestUrl.pathname;
+      if (request.method === "POST") {
+        const address = server.address();
+        const origin = request.headers.origin;
+        const localOrigin = address && typeof address !== "string"
+          ? new URL(`http://${originHost}:${address.port}`).origin
+          : null;
+        if (request.headers["sec-fetch-site"] === "cross-site" || (origin !== undefined && origin !== localOrigin)) {
+          json(response, 403, { error: "cross-origin requests are not allowed" });
+          return;
+        }
+      }
       if (request.method === "GET" && path === "/") {
         response.writeHead(200, { "content-type": "text/html; charset=utf-8", "content-security-policy": "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:", "x-content-type-options": "nosniff" });
         response.end(LOCAL_UI_PAGE);
@@ -286,14 +298,6 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
         response.writeHead(200, { "content-type": "text/html; charset=utf-8", "x-content-type-options": "nosniff" }); response.end(reportHtml); return;
       }
       if (request.method === "POST" && (path === "/api/history/compare" || path === "/api/history/comparison/cancel")) {
-        const origin = request.headers.origin;
-        const address = server.address();
-        if (origin && address && typeof address !== "string") {
-          const source = new URL(origin);
-          if ((source.hostname !== "127.0.0.1" && source.hostname !== "[::1]" && source.hostname !== "::1") || source.port !== String(address.port)) {
-            json(response, 403, { error: "cross-origin requests are not allowed" }); return;
-          }
-        }
         if (path.endsWith("/cancel")) { json(response, 202, { cancelled: await historyController.cancel() }); return; }
         if (controller || metricsRunning || historyController.busy()) { json(response, 409, { error: "another local operation is running" }); return; }
         const input = await body(request);
@@ -305,14 +309,6 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
         return;
       }
       if (request.method === "POST" && (path === "/api/history/trend" || path === "/api/history/trend/cancel")) {
-        const origin = request.headers.origin;
-        const address = server.address();
-        if (origin && address && typeof address !== "string") {
-          const source = new URL(origin);
-          if ((source.hostname !== "127.0.0.1" && source.hostname !== "[::1]" && source.hostname !== "::1") || source.port !== String(address.port)) {
-            json(response, 403, { error: "cross-origin requests are not allowed" }); return;
-          }
-        }
         if (path.endsWith("/cancel")) { json(response, 202, { cancelled: await trendController.cancel() }); return; }
         if (controller || metricsRunning || historyController.busy() || trendController.busy()) { json(response, 409, { error: "another local operation is running" }); return; }
         const input = await body(request);
@@ -331,14 +327,6 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
         return;
       }
       if (request.method === "POST" && path === "/api/scan") {
-        const origin = request.headers.origin;
-        const address = server.address();
-        if (origin && address && typeof address !== "string") {
-          const source = new URL(origin);
-          if ((source.hostname !== "127.0.0.1" && source.hostname !== "[::1]" && source.hostname !== "::1") || source.port !== String(address.port)) {
-            json(response, 403, { error: "cross-origin requests are not allowed" }); return;
-          }
-        }
         const input = await body(request);
         if (controller || metricsRunning || historyController.busy()) { json(response, 409, { error: "a scan, metrics update or comparison is already running" }); return; }
         const requestedUrl = new URL(String(input.url ?? ""));
@@ -410,14 +398,6 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
         return;
       }
       if (request.method === "POST" && path === "/api/metrics") {
-        const origin = request.headers.origin;
-        const address = server.address();
-        if (origin && address && typeof address !== "string") {
-          const source = new URL(origin);
-          if ((source.hostname !== "127.0.0.1" && source.hostname !== "[::1]" && source.hostname !== "::1") || source.port !== String(address.port)) {
-            json(response, 403, { error: "cross-origin requests are not allowed" }); return;
-          }
-        }
         const input = await body(request);
         if (controller || metricsRunning || historyController.busy()) { json(response, 409, { error: "a scan, metrics update or comparison is already running" }); return; }
         metricsRunning = true;
@@ -467,7 +447,7 @@ export async function createLocalUiServer(options: LocalUiOptions = {}): Promise
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("local UI did not receive a TCP address");
   return {
-    url: `http://${host === "::1" ? "[::1]" : host}:${address.port}/`,
+    url: `http://${originHost}:${address.port}/`,
     close: () => {
       for (const stream of eventStreams) stream.end();
       eventStreams.clear();
