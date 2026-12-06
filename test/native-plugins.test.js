@@ -115,7 +115,9 @@ for (const adapter of ['codex','claude-code','claude-desktop']) test(`${adapter}
   const initialized=await client.request('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:adapter,version:'1'}});
   assert.equal(initialized.serverInfo.version,(await json('package.json')).version);
   client.child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
-  assert.equal((await client.request('tools/list')).tools.length,9);
+  const tools=await client.request('tools/list');
+  assert.equal(tools.tools.length,10);
+  assert.ok(tools.tools.some(tool=>tool.name==='seo_audit_verify_titles'));
   assert.ok(initialized.instructions.includes(root));
   if(adapter==='codex') {
     assert.equal((await client.tool('seo_audit_scan',{workspace:'/another-project',url:'https://example.com'})).isError,true);

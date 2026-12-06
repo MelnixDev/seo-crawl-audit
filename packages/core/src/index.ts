@@ -6,6 +6,8 @@ export { planScan } from "./planning.js";
 export { planRetry, selectRetryUrls, retryOutcome } from "./retry.js";
 export type { RetryOptions } from "./retry.js";
 export { scan } from "./api.js";
+export { parseTitleManifest, verifyTitleManifest } from "./title-manifest.js";
+export type { TitleManifest } from "./title-manifest.js";
 export { renderReport } from "./html-report.js";
 export { migrateSnapshot } from "./baseline.js";
 export { getRuleDefinitions } from "./rules/registry.js";

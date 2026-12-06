@@ -6,6 +6,7 @@ import { checkCommand, compareCommand, historyCommand, reportCommand, retryComma
 import { initCommand } from "./init.js";
 import { doctorCommand } from "./doctor.js";
 import { agentInitCommand } from "./agent-init.js";
+import { verifyTitlesCommand } from "./verify-titles.js";
 
 export { parseScanMenuSelection } from "./ui.js";
 
@@ -18,6 +19,7 @@ Usage:
   seo-audit scan <url> [options]
   seo-audit retry <snapshot...> [--status 503] [--all] [options]
   seo-audit check [url] [options]
+  seo-audit verify-titles <manifest.json> [--all] [--json]
   seo-audit compare --production <url> --preview <url> [options]
   seo-audit demo [--directory <new-directory>] [--no-open]
   seo-audit history [url] [options]
@@ -34,6 +36,7 @@ Commands:
   scan    Crawl a site and save its SEO baseline.
   retry   Recheck only HTTP/network failures from saved snapshots; no discovery.
   check   Crawl again and compare with a saved baseline.
+  verify-titles  Compare each URL in a manifest with its expected HTML title.
   compare Compare a production site with a preview deployment.
   demo    Run an offline production-to-preview comparison and open its report.
   history View local scan trends or compare two saved history snapshots.
@@ -55,7 +58,7 @@ Options:
   --no-report             Do not generate the automatic HTML report
   --no-cache              Disable scan checkpoint caching and resume
   --pages <number>        Scan an exact number of pages
-  --all                   Scan every URL found in the sitemap
+  --all                   Scan the full sitemap or confirm a title manifest over 5,000 URLs
   --max-pages <number>    Deprecated alias for --pages
   --concurrency <number>  Concurrent requests (default: 5)
   --delay <ms>            Delay between request starts (default: 100)
@@ -247,6 +250,7 @@ export async function main(
   try {
     if (command === "retry") return await retryCommand([...(url ? [url] : []), ...extra], values, options.signal);
     if (values.status !== undefined || values["retry-network-errors"] !== undefined) throw new Error("retry filters require the retry command");
+    if (command === "verify-titles") return await verifyTitlesCommand(url, values, options.signal);
     if (command === "scan") return await scanCommand(url, values, options.signal);
     if (command === "check") return await checkCommand(url, values, options.signal);
     if (command === "compare") return await compareCommand(values, options.signal);

@@ -23,6 +23,31 @@ and respect robots.txt.
 
 The screenshots show the actual 0.17.2 interface with controlled local fixtures or deterministic demonstration data. They contain no personal workspace paths or customer audits; the regression example is synthetic.
 
+## Verify expected HTML titles
+
+Use a JSON manifest to check an exact list of URLs and their expected titles:
+
+```json
+{
+  "siteUrl": "https://example.com",
+  "pages": [
+    { "url": "/guides/getting-started", "expectedTitle": "Getting started | Example Site" }
+  ]
+}
+```
+
+```sh
+seo-audit verify-titles title-manifest.json --json
+```
+
+The command starts from the URLs in the manifest and does not discover sitemap or linked pages.
+It preserves query strings and trailing slashes, respects robots by default, and reports
+mismatches and unverified URLs separately. Blank titles count as mismatches. Redirects, blocked
+pages and HTTP failures count as unverified, so an incomplete check fails. Use `--all` for
+a manifest with more than 5,000 URLs. Build expected titles from an independent content inventory or
+publishing specification. MCP clients can run the same check with
+`seo_audit_verify_titles` and save a JSON report in the workspace.
+
 ## Choose your client
 
 | Client | Package and workspace |
@@ -39,8 +64,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.20.1**, a security update for authenticated requests, gzip sitemaps, and the local UI. See the
-[release notes](docs/releases/0.20.1.md) for exact verification and limitations.
+Current npm release: **0.21.0**. Verify an exact list of URLs against expected HTML titles in the CLI or MCP server. See the
+[release notes](docs/releases/0.21.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -291,7 +316,12 @@ npx playwright install chromium
 seo-audit scan https://example.com/ --render playwright
 ```
 
-HTTP remains the default. A Playwright scan never silently falls back to HTTP.
+HTTP remains the default and does not execute page JavaScript. Playwright runs
+page JavaScript with service workers disabled. It blocks requests and WebSockets
+to known analytics destinations and common self-hosted tracker endpoints.
+Dedicated analytics hosts are also blocked at Chromium name resolution. Inline
+analytics embedded in site code, custom proxies, and redirects to tracking paths
+on shared hosts can still run when browser rendering is enabled.
 
 ## Commands
 
@@ -646,7 +676,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.20.1
+      - uses: MelnixDev/seo-crawl-audit@v0.21.0
         id: seo
         with:
           url: https://preview.example.com/

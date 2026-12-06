@@ -15,3 +15,10 @@ One Chromium browser and context are reused. Browser pages are bounded to
 concurrency 2 by default. CSS, fonts, scripts and images remain enabled; video,
 audio and downloads are blocked. Missing Playwright or Chromium fails with an
 actionable error and never silently falls back to HTTP.
+
+The browser context blocks media, known analytics requests, and connections to
+known analytics WebSocket endpoints before pages open. Service workers are
+disabled. The filter recognizes common providers and distinctive self-hosted
+endpoints. It does not identify arbitrary code bundled with the site's own scripts
+or tracking proxied through a custom endpoint. The standard HTTP crawler does not
+execute site JavaScript.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0 — 2026-12-06
+
+- Verify an explicit URL inventory against expected HTML titles with the CLI and MCP.
+- Report mismatches and unverified URLs separately. Preserve query strings and trailing slashes.
+- Confirm large MCP checks against the manifest content and request settings before fetching pages.
+- Block known analytics destinations and common self-hosted tracker endpoints in browser scans. Disable service workers.
+
 ## 0.20.1 — 2026-12-03
 
 - Keep private request headers on the configured origin across `doctor` redirects.

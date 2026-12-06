@@ -37,8 +37,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.20.1**, a security update for authenticated requests, gzip sitemaps, and the local UI. See the
-[release notes](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/releases/0.20.1.md) for exact verification and limitations.
+Current npm release: **0.21.0**, with manifest-based checks for expected HTML titles. See the
+[release notes](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/releases/0.21.0.md).
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -281,7 +281,12 @@ npx playwright install chromium
 seo-audit scan https://example.com/ --render playwright
 ```
 
-HTTP remains the default. A Playwright scan never silently falls back to HTTP.
+HTTP remains the default and does not execute page JavaScript. Playwright runs
+page JavaScript with service workers disabled. It blocks requests and WebSockets
+to known analytics destinations and common self-hosted tracker endpoints.
+Dedicated analytics hosts are also blocked at Chromium name resolution. Inline
+analytics embedded in site code, custom proxies, and redirects to tracking paths
+on shared hosts can still run when browser rendering is enabled.
 
 ## Commands
 
@@ -636,7 +641,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.20.1
+      - uses: MelnixDev/seo-crawl-audit@v0.21.0
         id: seo
         with:
           url: https://preview.example.com/

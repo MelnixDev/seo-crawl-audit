@@ -3,26 +3,49 @@ import assert from "node:assert/strict";
 import { createPlaywrightRenderer } from "../packages/renderer-playwright/dist/index.js";
 
 function fakePlaywright() {
-  const state = { active: 0, maximum: 0, aborted: 0, continued: 0, pagesClosed: 0, contextClosed: 0, browserClosed: 0 };
+  const state = { args: [], blockedUrls: [], contexts: 0, serviceWorkers: "", socketsClosed: 0, socketsConnected: 0, active: 0, maximum: 0, aborted: 0, continued: 0, pagesClosed: 0, contextClosed: 0, browserClosed: 0 };
   const module = {
     chromium: {
-      async launch() {
+      async launch({ args }) {
+        state.args = args;
         return {
-          async newContext() {
+          async newContext(options) {
+            state.contexts += 1;
+            state.serviceWorkers = options.serviceWorkers;
+            let handler;
+            let sockets;
             return {
+              async route(_pattern, value) { handler = value; },
+              async routeWebSocket(match, handler) { sockets = { match, handler }; },
               async newPage() {
-                let handler;
                 return {
-                  async route(_pattern, value) { handler = value; },
                   on() {},
                   async goto(url) {
                     state.active += 1;
                     state.maximum = Math.max(state.maximum, state.active);
-                    await Promise.all(["media", "script"].map((resourceType) => handler({
-                      request: () => ({ resourceType: () => resourceType }),
-                      abort: async () => { state.aborted += 1; },
+                    const requests = [
+                      ["media", "https://example.com/movie.mp4"],
+                      ["script", "https://example.com/app.js"],
+                      ["script", "https://www.googletagmanager.com/gtm.js?id=GTM-example"],
+                      ["fetch", "https://region1.google-analytics.com/g/collect"],
+                      ["fetch", "https://analytics.google.com/g/collect"],
+                      ["image", "https://www.facebook.com/tr?id=123"],
+                      ["fetch", "https://example.com/_vercel/insights/view"],
+                      ["fetch", "https://example.com/wp-content/matomo.php"],
+                      ["script", "https://google-analytics.com.example.com/app.js"],
+                      ["fetch", "https://example.com/api/collect"],
+                      ["xhr", "https://www.facebook.com/help"],
+                    ];
+                    await Promise.all(requests.map(([resourceType, address]) => handler({
+                      request: () => ({ resourceType: () => resourceType, url: () => address }),
+                      abort: async () => { state.aborted += 1; state.blockedUrls.push(address); },
                       continue: async () => { state.continued += 1; },
                     })));
+                    for (const address of ["wss://rs.fullstory.com/rec", "wss://example.com/live"]) {
+                      if (sockets.match(new URL(address))) {
+                        await sockets.handler({ close: async () => { state.socketsClosed += 1; } });
+                      } else state.socketsConnected += 1;
+                    }
                     await new Promise((resolve) => setTimeout(resolve, 10));
                     state.active -= 1;
                     const request = { url: () => url, redirectedFrom: () => null, response: async () => null };
@@ -47,7 +70,7 @@ function fakePlaywright() {
 
 const request = (url) => ({ url, timeout: 1_000, maxResponseBytes: 10_000, userAgent: "seo-audit/test" });
 
-test("Playwright renderer reuses a browser, blocks media, and bounds concurrency", async () => {
+test("Playwright renderer blocks known analytics in one isolated context and preserves application resources", async () => {
   const fake = fakePlaywright();
   const renderer = await createPlaywrightRenderer({ playwright: fake.module, concurrency: 2, networkIdleTimeout: 0 });
   const results = await Promise.all([
@@ -55,10 +78,25 @@ test("Playwright renderer reuses a browser, blocks media, and bounds concurrency
     renderer.render(request("https://example.com/two")),
     renderer.render(request("https://example.com/three")),
   ]);
-  assert.equal(renderer.id, "playwright-chromium-v1");
+  assert.equal(renderer.id, "playwright-chromium-v2");
   assert.equal(fake.state.maximum, 2);
-  assert.equal(fake.state.aborted, 3);
-  assert.equal(fake.state.continued, 3);
+  assert.equal(fake.state.contexts, 1);
+  assert.equal(fake.state.serviceWorkers, "block");
+  assert.equal(fake.state.aborted, 21);
+  assert.match(fake.state.args[0], /MAP \*\.google-analytics\.com ~NOTFOUND/);
+  assert.match(fake.state.args[0], /MAP \*\.google-analytics\.com\. ~NOTFOUND/);
+  assert.deepEqual([...new Set(fake.state.blockedUrls)].sort(), [
+    "https://analytics.google.com/g/collect",
+    "https://example.com/_vercel/insights/view",
+    "https://example.com/movie.mp4",
+    "https://example.com/wp-content/matomo.php",
+    "https://region1.google-analytics.com/g/collect",
+    "https://www.facebook.com/tr?id=123",
+    "https://www.googletagmanager.com/gtm.js?id=GTM-example",
+  ]);
+  assert.equal(fake.state.continued, 12);
+  assert.equal(fake.state.socketsClosed, 3);
+  assert.equal(fake.state.socketsConnected, 3);
   assert.equal(results[0].finalUrl, "https://example.com/rendered");
   assert.match(results[0].html, /Rendered/);
   await renderer.close();

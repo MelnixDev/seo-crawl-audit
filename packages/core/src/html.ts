@@ -22,8 +22,14 @@ function cleanText(value: string | null | undefined): string | null {
   return cleaned || null;
 }
 
+export function isHtmlContentType(contentType?: string | null): boolean {
+  const mediaType = contentType?.split(";", 1)[0]?.trim().toLowerCase();
+  return mediaType === "text/html" || mediaType === "application/xhtml+xml";
+}
+
 export interface ExtractedSeoData {
   title: string | null;
+  titleCount: number;
   description: string | null;
   canonical: string | null;
   baseHref: string | null;
@@ -42,8 +48,13 @@ export interface ExtractedSeoData {
 
 export function extractSeoData(html: string): ExtractedSeoData {
   const document = parse(html) as unknown as HtmlNode;
+  const root = document.childNodes?.find(node => node.tagName === "html");
+  const head = root?.childNodes?.find(node => node.tagName === "head");
+  const titles = head?.childNodes?.filter(node => node.tagName === "title") ?? [];
+  const firstTitle = titles[0];
   const result: ExtractedSeoData = {
-    title: null,
+    title: cleanText(firstTitle && getText(firstTitle)),
+    titleCount: titles.length,
     description: null,
     canonical: null,
     baseHref: null,
@@ -71,7 +82,6 @@ export function extractSeoData(html: string): ExtractedSeoData {
       if (text) textParts.push(text);
     }
     if (tagName === "html" && result.lang === null) result.lang = cleanText(getAttribute(node, "lang"));
-    if (tagName === "title" && result.title === null) result.title = cleanText(getText(node));
     if (tagName === "h1") result.h1Count += 1;
 
     if (tagName === "meta") {
