@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { PageRenderer, PageRenderRequest, PageRenderResult } from "@seo-crawl-audit/core";
+import { analyticsHostResolverRules, isAnalyticsRequest } from "./analytics.js";
 
 interface PwRequest {
   url(): string;
@@ -25,8 +26,11 @@ interface PwRoute {
 
 interface PwDownload { cancel(): Promise<void> }
 
+interface PwWebSocketRoute {
+  close(): Promise<void>;
+}
+
 interface PwPage {
-  route(pattern: string, handler: (route: PwRoute) => Promise<void>): Promise<void>;
   on(event: "download", handler: (download: PwDownload) => void): void;
   goto(url: string, options: { waitUntil: "domcontentloaded"; timeout: number }): Promise<PwResponse | null>;
   waitForLoadState(state: "networkidle", options: { timeout: number }): Promise<void>;
@@ -36,17 +40,19 @@ interface PwPage {
 }
 
 interface PwContext {
+  route(pattern: string, handler: (route: PwRoute) => Promise<void>): Promise<void>;
+  routeWebSocket(pattern: (url: URL) => boolean, handler: (route: PwWebSocketRoute) => Promise<void>): Promise<void>;
   newPage(): Promise<PwPage>;
   close(): Promise<void>;
 }
 
 interface PwBrowser {
-  newContext(options: { userAgent: string; acceptDownloads: false }): Promise<PwContext>;
+  newContext(options: { userAgent: string; acceptDownloads: false; serviceWorkers: "block" }): Promise<PwContext>;
   close(): Promise<void>;
 }
 
 interface PwModule {
-  chromium: { launch(options: { headless: boolean }): Promise<PwBrowser> };
+  chromium: { launch(options: { headless: boolean; args: string[] }): Promise<PwBrowser> };
 }
 
 export interface PlaywrightRendererOptions {
@@ -116,17 +122,36 @@ export async function createPlaywrightRenderer(options: PlaywrightRendererOption
   const playwright = await loadPlaywright(options.playwright);
   let browser: PwBrowser;
   try {
-    browser = await playwright.chromium.launch({ headless: options.headless ?? true });
+    browser = await playwright.chromium.launch({
+      headless: options.headless ?? true,
+      args: [`--host-resolver-rules=${analyticsHostResolverRules}`],
+    });
   } catch (error) {
     throw new Error("Chromium could not start. Run: npx playwright install chromium", { cause: error });
   }
-  let context: PwContext | null = null;
+  let context: Promise<PwContext> | null = null;
   let contextUserAgent: string | null = null;
   const acquire = createSemaphore(concurrency);
   let closed = false;
 
+  async function createProtectedContext(userAgent: string): Promise<PwContext> {
+    const created = await browser.newContext({ userAgent, acceptDownloads: false, serviceWorkers: "block" });
+    try {
+      await created.route("**/*", async route => {
+        const request = route.request();
+        if (request.resourceType() === "media" || isAnalyticsRequest(request.url())) await route.abort();
+        else await route.continue();
+      });
+      await created.routeWebSocket(url => isAnalyticsRequest(url.href), route => route.close());
+      return created;
+    } catch (error) {
+      await created.close().catch(() => undefined);
+      throw error;
+    }
+  }
+
   return {
-    id: "playwright-chromium-v1",
+    id: "playwright-chromium-v2",
     async render(request: PageRenderRequest): Promise<PageRenderResult> {
       if (closed) throw new Error("Playwright renderer is closed");
       const release = await acquire();
@@ -134,17 +159,12 @@ export async function createPlaywrightRenderer(options: PlaywrightRendererOption
       try {
         request.signal?.throwIfAborted();
         if (!context) {
-          context = await browser.newContext({ userAgent: request.userAgent, acceptDownloads: false });
           contextUserAgent = request.userAgent;
+          context = createProtectedContext(request.userAgent);
         } else if (contextUserAgent !== request.userAgent) {
           throw new Error("A Playwright renderer cannot mix user agents in one browser context");
         }
-        page = await context.newPage();
-        await page.route("**/*", async (route) => {
-          const resourceType = route.request().resourceType();
-          if (resourceType === "media") await route.abort();
-          else await route.continue();
-        });
+        page = await (await context).newPage();
         page.on("download", (download) => { void download.cancel(); });
         const abort = () => { void page?.close(); };
         request.signal?.addEventListener("abort", abort, { once: true });
@@ -172,7 +192,8 @@ export async function createPlaywrightRenderer(options: PlaywrightRendererOption
     async close(): Promise<void> {
       if (closed) return;
       closed = true;
-      await context?.close();
+      const activeContext = await context?.catch(() => undefined);
+      await activeContext?.close();
       await browser.close();
     },
   };

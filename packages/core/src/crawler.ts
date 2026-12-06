@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createBaseline } from "./baseline.js";
 import { fetchWithRetry, readResponseBody, RequestFailure } from "./fetcher.js";
-import { extractSeoData } from "./html.js";
+import { extractSeoData, isHtmlContentType } from "./html.js";
 import { NOOP_LOGGER } from "./logger.js";
 import { createPerOriginRequestGate } from "./request-gate.js";
 import { fetchRobots, isAllowedByRobots, type RobotsData } from "./robots.js";
@@ -127,7 +127,7 @@ async function fetchPage(
       onEvent: options.onEvent,
     });
     const contentType = response.headers.get("content-type") ?? "";
-    const isHtml = contentType.includes("text/html") || contentType.includes("application/xhtml+xml");
+    const isHtml = isHtmlContentType(contentType);
     const finalUrl = normalizeUrl(response.url, undefined, { includeQuery: true });
     page.finalUrl = finalUrl;
     page.status = response.status;
@@ -198,7 +198,7 @@ function populateRenderedPage(page: PageSnapshot, rendered: PageRenderResult, re
   page.contentType = contentType;
   page.xRobotsTag = rendered.headers["x-robots-tag"] ?? null;
   page.redirectChain = rendered.redirectChain;
-  if (!contentType.includes("text/html") && !contentType.includes("application/xhtml+xml")) return page;
+  if (!isHtmlContentType(contentType)) return page;
   const seo = extractSeoData(rendered.html);
   const baseUrl = documentBase(seo.baseHref, rendered.finalUrl || requestUrl);
   const canonical = seo.canonical ? normalizeUrl(seo.canonical, baseUrl, { includeQuery: true }) : null;

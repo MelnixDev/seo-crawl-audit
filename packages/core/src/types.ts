@@ -133,6 +133,7 @@ export interface PageSnapshot {
   blockedByRobots: boolean;
   error: string | null;
   title: string | null;
+  titleCount?: number;
   description: string | null;
   canonical: string | null;
   canonicalRaw: string | null;

@@ -79,6 +79,7 @@ export function normalizePage(page: Partial<PageSnapshot> & { url: string }): Pa
     blockedByRobots: page.blockedByRobots ?? false,
     error: page.error ?? null,
     title: page.title ?? null,
+    ...(page.titleCount === undefined ? {} : { titleCount: page.titleCount }),
     description: page.description ?? null,
     canonical: page.canonical ?? null,
     canonicalRaw: page.canonicalRaw ?? page.canonical ?? null,

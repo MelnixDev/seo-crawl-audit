@@ -6,6 +6,8 @@ import {
   getRuleDefinitions,
   planScan,
   planRetry,
+  parseTitleManifest,
+  verifyTitleManifest,
   retryOutcome,
   selectRetryUrls,
   resolveConfig,
@@ -16,6 +18,7 @@ import {
   type Issue,
   type ReportData,
   type ScanConfigV1,
+  type ScanPlan,
   type SnapshotV2,
 } from "@seo-crawl-audit/core";
 import {
@@ -27,7 +30,7 @@ import {
   writeReport,
   writeSnapshot,
 } from "@seo-crawl-audit/core/node";
-import { mkdir, realpath, stat } from "node:fs/promises";
+import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname } from "node:path";
 import { assertRealWorkspacePath, workspacePath, relativeArtifact } from "./paths.js";
@@ -76,6 +79,13 @@ interface CheckToolInput extends CommonInput {
   resume?: boolean | undefined;
 }
 
+interface VerifyTitlesToolInput extends Pick<CommonInput, "config" | "concurrency" | "delay" | "timeout" | "respectRobots" | "headersEnv"> {
+  manifest: string;
+  output?: string | undefined;
+  confirmLargeScan?: boolean | undefined;
+  confirmationId?: string | undefined;
+}
+
 const LARGE_SCAN_THRESHOLD = 5_000;
 const MAX_TOOL_PAGES = 50_000;
 
@@ -85,7 +95,9 @@ function estimatedSeconds(pages: number, delay: number, concurrency: number): nu
   return Math.ceil(Math.max(gateBoundMs, workerBoundMs) / 1_000);
 }
 
-function confirmationId(plan: Awaited<ReturnType<typeof planScan>>, limit: number): string {
+type ConfirmationPlan = Pick<ScanPlan, "startUrl" | "sitemap" | "candidateCount" | "config" | "retry">;
+
+function confirmationId(plan: ConfirmationPlan, limit: number, manifestDigest?: string): string {
   const identity = JSON.stringify({
     startUrl: plan.startUrl,
     sitemapUrl: plan.sitemap?.url ?? null,
@@ -100,19 +112,21 @@ function confirmationId(plan: Awaited<ReturnType<typeof planScan>>, limit: numbe
     maxRedirects: plan.config.maxRedirects,
     maxResponseBytes: plan.config.maxResponseBytes,
     ...(plan.retry ? { retry: plan.retry } : {}),
+    ...(manifestDigest ? { manifestDigest } : {}),
   });
   return createHash("sha256").update(identity).digest("hex").slice(0, 24);
 }
 
 function largeScanPreflight(
-  plan: Awaited<ReturnType<typeof planScan>>,
+  plan: ConfirmationPlan,
   limit: number,
   input: Pick<ScanToolInput, "confirmLargeScan" | "confirmationId">,
-  toolName: "seo_audit_scan" | "seo_audit_check",
+  toolName: "seo_audit_scan" | "seo_audit_check" | "seo_audit_verify_titles",
+  manifestDigest?: string,
 ): Record<string, unknown> | null {
   if (limit > MAX_TOOL_PAGES) throw new Error(`scans are limited to ${MAX_TOOL_PAGES.toLocaleString("en-US")} pages`);
   if (limit <= LARGE_SCAN_THRESHOLD) return null;
-  const expectedConfirmationId = confirmationId(plan, limit);
+  const expectedConfirmationId = confirmationId(plan, limit, manifestDigest);
   if (input.confirmLargeScan === true && input.confirmationId === expectedConfirmationId) return null;
   return {
     status: "confirmation-required",
@@ -299,6 +313,48 @@ export async function scanTool(context: ToolContext, input: ScanToolInput): Prom
   await writeReport(report, reportData(result.snapshot, issues, "scan"));
   if (!result.partial) await store.clearCurrent();
   return { ...summary(result.snapshot), ...retrySummary(plan, result.snapshot.pages.length), ...(plan.retry ? { outcome: retryOutcome(result.pages) } : {}), startUrl: result.startUrl, artifacts: { snapshot: relativeArtifact(context.root, output), report: relativeArtifact(context.root, report), checkpoint: result.partial ? relativeArtifact(context.root, checkpoint) : null } };
+}
+
+export async function verifyTitlesTool(context: ToolContext, input: VerifyTitlesToolInput): Promise<Record<string, unknown>> {
+  const manifestPath = await localPath(context, input.manifest, "");
+  const manifest = parseTitleManifest(JSON.parse(await readFile(manifestPath, "utf8")));
+  const config = await inputConfig(context, input, manifest.siteUrl);
+  const digest = createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
+  const count = manifest.pages.length;
+  const preflight = largeScanPreflight(
+    { startUrl: manifest.siteUrl, config, candidateCount: count, sitemap: null },
+    count, input, "seo_audit_verify_titles", digest,
+  );
+  if (preflight) return preflight;
+
+  const output = await localPath(context, input.output, `seo-title-verification-${Date.now()}.json`);
+  const existing = await stat(output).then(() => true, (error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  });
+  if (existing) throw new Error("title report output already exists; choose a fresh path");
+  const result = await verifyTitleManifest(manifest, {
+    concurrency: config.concurrency,
+    delay: config.delay,
+    timeout: config.timeout,
+    maxResponseBytes: config.maxResponseBytes,
+    maxRedirects: config.maxRedirects,
+    respectRobots: config.respectRobots,
+    fetch: requestFetch(input.headersEnv, manifest.siteUrl, context.fetch),
+    ...(context.signal ? { signal: context.signal } : {}),
+  });
+  await mkdir(dirname(output), { recursive: true });
+  await assertRealWorkspacePath(context.root, output);
+  await writeFile(output, JSON.stringify(result, null, 2) + "\n", { flag: "wx" });
+  return {
+    status: result.unverified.length ? "incomplete" : result.mismatches.length ? "mismatch" : "pass",
+    total: result.total,
+    checked: result.checked,
+    matching: result.matching,
+    mismatches: result.mismatches.length,
+    unverified: result.unverified.length,
+    report: relativeArtifact(context.root, output),
+  };
 }
 
 export async function checkTool(context: ToolContext, input: CheckToolInput): Promise<Record<string, unknown>> {

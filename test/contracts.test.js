@@ -48,6 +48,7 @@ test("locks the documented core function surface", () => {
     "groupIssuesByTemplate",
     "inspectGeoHtml",
     "migrateSnapshot",
+    "parseTitleManifest",
     "planRetry",
     "planScan",
     "renderReport",
@@ -57,6 +58,7 @@ test("locks the documented core function surface", () => {
     "scanGeo",
     "selectRetryUrls",
     "validateConfig",
+    "verifyTitleManifest",
   ]);
   const definitions = core.getRuleDefinitions();
   assert.ok(definitions.length >= 25);
