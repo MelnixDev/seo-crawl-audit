@@ -33,6 +33,8 @@ const definitions: RuleDefinition[] = [
   { id: "orphan-sitemap-page", severity: "warning", owner: "seo", scope: "page", remediation: "Add meaningful internal links to the sitemap page." },
   { id: "crawlable-not-in-sitemap", severity: "warning", owner: "seo", scope: "page", remediation: "Add the indexable page to the sitemap or intentionally exclude it." },
   { id: "invalid-hreflang", severity: "warning", owner: "seo", scope: "page", remediation: "Use valid language tags and resolvable HTTP(S) alternate URLs." },
+  { id: "invalid-faq-structure", severity: "warning", owner: "developer", scope: "page", remediation: "Check mainEntity, Question name and acceptedAnswer with Answer text at the indicated path." },
+  { id: "structured-field-missing", severity: "warning", owner: "developer", scope: "page", remediation: "Supply the configured field or revise the project field requirements." },
   { id: "malformed-json-ld", severity: "warning", owner: "developer", scope: "page", remediation: "Fix JSON syntax in the structured-data block." },
   { id: "http-on-https-site", severity: "warning", owner: "developer", scope: "page", remediation: "Use HTTPS for internal URLs and metadata references." },
   { id: "invalid-language", severity: "warning", owner: "developer", scope: "page", remediation: "Set a valid BCP 47 language tag on the html element." },

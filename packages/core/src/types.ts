@@ -22,6 +22,7 @@ export interface ScanConfigV1 {
   maxRedirects: number;
   maxResponseBytes: number;
   enabledRules: string[] | null;
+  structuredData?: { faq?: boolean; required?: Record<string, string[]> } | undefined;
   severityOverrides: Record<string, Severity>;
   suppressions: Suppression[];
   regressionBudgets: Record<string, number>;

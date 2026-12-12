@@ -260,3 +260,11 @@ promoted to an error.
 ## Pagination coverage / Охоплення пагінації
 
 Run `seo-audit scan https://example.com/collection --no-sitemap --include-query --max-pages 100` for targeted pager coverage. A sitemap sample may miss query pages; inspect actual checked URLs before calling pagination clean. A Drupal `?page=1` case reused the first title despite different content and a self canonical. Exact duplicate titles across successful indexable/self-canonical pages are now critical errors; intentional variants remain review warnings. Inspect Search Console for the actual exclusion reason and chosen canonical.
+
+### invalid-faq-structure
+
+Check mainEntity, Question name and acceptedAnswer with Answer text at the indicated path.
+
+### structured-field-missing
+
+Supply the configured field or revise the project field requirements.

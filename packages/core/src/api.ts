@@ -133,6 +133,7 @@ export async function scan(
     maxRedirects: config.maxRedirects,
     maxResponseBytes: config.maxResponseBytes,
     enabledRules: config.enabledRules,
+    ...(config.structuredData !== undefined ? { structuredData: config.structuredData } : {}),
     severityOverrides: config.severityOverrides,
     suppressions: config.suppressions,
     regressionBudgets: config.regressionBudgets,

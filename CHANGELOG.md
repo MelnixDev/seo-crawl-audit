@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.0 — 2026-12-12
+
+- Enable optional inline FAQPage shape checks and per-type field requirements for JSON-LD. Reports distinguish invalid JSON, FAQ structure and project policy.
+- Evaluate both snapshots with the current field policy in comparisons. No provider eligibility inference.
+
 ## 0.23.0 — 2026-12-12
 
 - Filter Issues by indexability and exclude paths or URLs from the table, duplicate peers and issue CSV in English and Ukrainian.

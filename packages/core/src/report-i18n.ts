@@ -42,6 +42,8 @@ const UK_RULE_LABELS: Readonly<Record<string, string>> = {
   "orphan-sitemap-page": "Ізольована сторінка sitemap",
   "crawlable-not-in-sitemap": "Сторінка відсутня у sitemap",
   "invalid-hreflang": "Некоректний hreflang",
+  "invalid-faq-structure": "Некоректна структура FAQPage",
+  "structured-field-missing": "Відсутнє поле JSON-LD",
   "malformed-json-ld": "Некоректний JSON-LD",
   "http-on-https-site": "HTTP URL на HTTPS-сайті",
   "invalid-language": "Некоректне оголошення мови",
@@ -94,6 +96,8 @@ const UK_REMEDIATIONS: Readonly<Record<string, string>> = {
   "orphan-sitemap-page": "Додайте змістовні внутрішні посилання на сторінку із sitemap.",
   "crawlable-not-in-sitemap": "Додайте сторінку до sitemap або свідомо виключіть її.",
   "invalid-hreflang": "Використайте коректні мовні теги та доступні HTTP(S) alternate URL.",
+  "invalid-faq-structure": "Перевірте mainEntity, назву Question та acceptedAnswer з текстом Answer за вказаним шляхом.",
+  "structured-field-missing": "Заповніть вказане поле або перегляньте вимоги проєкту до JSON-LD.",
   "malformed-json-ld": "Виправте JSON-синтаксис у блоці структурованих даних.",
   "http-on-https-site": "Використовуйте HTTPS для внутрішніх URL і metadata.",
   "invalid-language": "Вкажіть коректний мовний тег BCP 47 в елементі html.",
@@ -153,6 +157,8 @@ function ukrainianMessage(issue: Partial<Issue>, ruleId: string): string {
     case "orphan-sitemap-page": return "На сторінку із sitemap не знайдено внутрішніх посилань";
     case "crawlable-not-in-sitemap": return "Доступна для сканування сторінка відсутня у sitemap";
     case "invalid-hreflang": return "Оголошення hreflang некоректне";
+    case "invalid-faq-structure": return "Структура FAQPage не відповідає очікуваній формі";
+    case "structured-field-missing": return "У JSON-LD бракує поля, передбаченого налаштуваннями проєкту";
     case "malformed-json-ld": return "Блок JSON-LD містить некоректний JSON";
     case "http-on-https-site": return "HTTPS-сайт посилається на внутрішній HTTP URL";
     case "invalid-language": return "Оголошення мови HTML некоректне";
