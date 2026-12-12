@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.22.0 — 2026-12-12
+
+- Group duplicate titles, descriptions and page content in HTML reports with expandable URL lists, group size filters and a table toggle.
+- Keep matching pages together across pagination and show comparison URLs when searching in English or Ukrainian.
+
 ## 0.21.0 — 2026-12-06
 
 - Verify an explicit URL inventory against expected HTML titles with the CLI and MCP.

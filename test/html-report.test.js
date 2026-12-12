@@ -205,7 +205,8 @@ test("large reports warn users and continue to render only paginated rows", () =
   const html = renderHtmlReport({ pages: [], issues: Array.from({ length: 25_001 }, () => issue) });
   assert.match(html, /id="large-report-notice"/);
   assert.match(html, /понад 25 000 проблем/);
-  assert.match(html, /const visible=lastFiltered\.slice/);
+  assert.match(html, /const visible=groups\?\[\]:lastFiltered\.slice\(\(currentPage-1\)\*rowsPerPage,currentPage\*rowsPerPage\)/);
+  assert.match(html, /drawGroups\(groups\.slice\(offset,offset\+rowsPerPage\),offset\)/);
   assert.doesNotMatch(html, /<tbody id="issues"><tr>/);
 });
 
@@ -392,4 +393,24 @@ test("report theme keeps site defaults and readable custom-brand selections", ()
   const rejected = renderHtmlReport({ ...base, branding: { primaryColor: "#000000;--injected:yes" } });
   assert.doesNotMatch(rejected, /--injected:/);
   assert.match(rejected, /--accent:var\(--coral\);--accent-text:var\(--ink\)/);
+});
+
+test("duplicate groups retain peers during search, separate resolved evidence and count distinct URLs", () => {
+  const html = renderHtmlReport({ startUrl: "https://example.com/", issues: [] });
+  const source = html.match(/function groupDuplicates[\s\S]*?(?=function updateExpand)/)[0];
+  const group = new Function(source + "\nreturn groupDuplicates")();
+  const a = { url: "a", evidence: { actual: " Title ", urls: ["a", "b", "b"] } };
+  const b = { url: "b", evidence: { actual: "title", urls: ["a", "b"] } };
+  const old = { ...a, lifecycle: "resolved" };
+  const c = { url: "c", evidence: { urls: ["e", "c", "d"] } };
+  const d = { url: "d", evidence: { urls: ["c", "d", "e"] } };
+  assert.deepEqual(group([a,b,old,c,d], 0).map(g=>g.rows.length), [2,2,1]);
+  assert.deepEqual([...group([a], 2)[0].urls], ["a","b"]);
+  assert.deepEqual(group([a,b,c,d], 3)[0].rows, [c,d]);
+  assert.equal(group([c,d], 2).length, 0);
+  assert.deepEqual(c.evidence.urls, ["e","c","d"]);
+  assert.match(html, /id="duplicate-mode"/);
+  assert.match(html, /id="duplicate-size"/);
+  assert.match(html, /id="duplicate-groups"/);
+  assert.match(html, /3 і більше URL/);
 });
