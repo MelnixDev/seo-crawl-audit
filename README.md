@@ -21,7 +21,7 @@ and respect robots.txt.
 [Choose your installation](docs/native-plugins.md) ·
 [CLI quick start](#requirements-and-installation)
 
-The screenshots show the actual 0.17.2 interface with controlled local fixtures or deterministic demonstration data. They contain no personal workspace paths or customer audits; the regression example is synthetic.
+The screenshots show the actual 0.25.0 interface with controlled local fixtures or deterministic demonstration data. They contain no personal workspace paths or customer audits; the regression example is synthetic.
 
 ## Verify expected HTML titles
 
@@ -64,7 +64,7 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Release candidate: **0.25.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
+Current npm release: **0.25.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
 [release notes](docs/releases/0.25.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
@@ -78,7 +78,7 @@ rankings, traffic or complete site coverage.
 
 ![SEO Crawl Audit reference report rendered from deterministic four-page example data](docs/site/media/native-report-pages.png)
 
-This report was rendered by the 0.17.2 engine from deterministic reference data:
+This report was rendered by the 0.25.0 engine from deterministic reference data:
 four example pages and eight synthetic historical runs. It is not a live audit
 of quotes.toscrape.com or an installed AI-client interface. [Watch the report walkthrough](docs/site/media/native-workflow.mp4).
 
@@ -148,6 +148,14 @@ table immediately.
 
 Chart selections and report filters narrow the table to the findings that need
 attention, with evidence and remediation kept alongside each issue.
+
+### Compare duplicate titles
+
+![One shared title expanded to show three URLs with indexing allowed](docs/images/report-duplicates.png)
+
+In **Issues**, select **Duplicate title** and expand a group to see every matching URL.
+Choose **Indexing allowed** to focus on pages without an observed indexing block.
+Exclude paths before exporting CSV to keep the same scope in the spreadsheet.
 
 ## Highlights
 
