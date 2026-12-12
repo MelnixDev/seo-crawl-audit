@@ -37,8 +37,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.22.0**, with manifest-based checks for expected HTML titles. See the
-[release notes](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/releases/0.22.0.md).
+Release candidate: **0.23.0**, with manifest-based checks for expected HTML titles. See the
+[release notes](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/releases/0.23.0.md).
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -641,7 +641,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.22.0
+      - uses: MelnixDev/seo-crawl-audit@v0.23.0
         id: seo
         with:
           url: https://preview.example.com/
@@ -758,3 +758,7 @@ Older snapshots without URL policy metadata are read as legacy strip observation
 ### Non-interactive page budgets
 
 Non-TTY and `--json` scans honor the resolved `maxPages` from configuration (or saved configuration where applicable); without a supplied limit the safe default is 100. Explicit `--pages N`/`--max-pages N` or intentional `--all` override that budget. An interactive menu selection is also an explicit user choice. Limits are capped by the discovered candidate count when a sitemap is available.
+
+### Narrow an Issues export
+
+Choose **Indexing allowed** to keep HTML pages with no observed indexing block. This does not confirm search engine inclusion. Enter comma-separated paths or absolute URLs such as /prices-drop, /best-sales, /new-products. Exact paths include every query variant. Absolute URLs also match the origin. These filters affect issue CSV and duplicate peers, leaving the snapshot and Pages export intact. Non-TTY scans send progress to stderr every ten seconds.

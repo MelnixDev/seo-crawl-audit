@@ -414,3 +414,16 @@ test("duplicate groups retain peers during search, separate resolved evidence an
   assert.match(html, /id="duplicate-groups"/);
   assert.match(html, /3 і більше URL/);
 });
+
+test("Issues scope ignores pagination and respects path boundaries and origins", () => {
+  const html = renderHtmlReport({ startUrl: "https://example.com/", issues: [] });
+  const source = html.match(/function issueScope[\s\S]*?\n  }/)[0];
+  const scope = new Function(source + "\nreturn issueScope")();
+  const matches = scope("/sale, /new https://a.com/pop", false);
+  assert.equal(matches("https://a.com/sale?page=2"), false);
+  assert.equal(matches("https://a.com/sales"), true);
+  assert.equal(matches("https://a.com/pop"), false);
+  assert.equal(matches("https://b.com/pop"), true);
+  assert.equal(matches("https://b.com/new"), false);
+  assert.deepEqual(["a","b","c"].filter(scope("", true, new Map([["a",{ix:"allowed"}],["b",{ix:"noindex"}]]))), ["a"]);
+});
