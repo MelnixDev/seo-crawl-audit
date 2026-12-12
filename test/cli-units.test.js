@@ -233,3 +233,21 @@ test("CLI presentation summarizes all severities and health evidence", (context)
   assert.match(messages.join("\n"), /large scan/);
   assert.match(messages.join("\n"), /retries 1 · errors 1/);
 });
+
+test("non-TTY crawl heartbeat includes stalled requests and stops on completion or cancellation", t => {
+  t.mock.timers.enable({ apis:["setInterval","Date"] });
+  const logs = [];
+  const reporter = target => createProgressReporter(target,false,{isTTY:false},Date.now,{write:s=>logs.push(s)});
+  const long = reporter(2000);
+  t.mock.timers.tick(10000);
+  assert.match(logs[0], /0 \/ 2,000 pages/);
+  long.resume(9);
+  long.retry();
+  t.mock.timers.tick(10000);
+  assert.match(logs[1], /9 \/ 2,000 pages.*retries 1/);
+  long.stop();
+  const short = reporter(1);
+  short.progress({url:"https://example.org/"},1);
+  t.mock.timers.tick(20000);
+  assert.equal(logs.length,2);
+});

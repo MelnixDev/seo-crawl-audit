@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0 — 2026-12-12
+
+- Filter Issues by indexability and exclude paths or URLs from the table, duplicate peers and issue CSV in English and Ukrainian.
+- Emit a stderr heartbeat every ten seconds during non-interactive scans, including stalled requests. JSON output stays on stdout.
+
 ## 0.22.0 — 2026-12-12
 
 - Group duplicate titles, descriptions and page content in HTML reports with expandable URL lists, group size filters and a table toggle.

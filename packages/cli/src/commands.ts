@@ -329,28 +329,31 @@ export async function scanCommand(url: string | undefined, values: CliValues, si
   const renderer = await selectedRenderer(values);
   try { while (requested > 0) {
     const progress = createProgressReporter(requested, selection.mode === "step", progressOutput);
-    result = await scan(plan, {
-      signal,
-      fetch,
-      renderer,
-      limit: requested,
-      checkpointStore: store,
-      retainCheckpoint: Boolean(store),
-      async onBatch(pages) {
-        for (const page of pages) collected.set(page.url, page);
-        await writePartial();
-      },
-      onEvent(event) {
-        if (event.type === "scan-start") printStatus(`Starting crawl: up to ${event.total.toLocaleString("en-US")} page(s)`, values.json ? process.stderr : process.stdout);
-        if (event.type === "resume") printStatus(`Resuming from checkpoint: ${event.completed.toLocaleString("en-US")} page(s) already available`, values.json ? process.stderr : process.stdout);
-        if (event.type === "retry") {
-          progress.retry();
-          printStatus(`Retrying request (attempt ${event.attempt}) after ${event.delayMs} ms`, progressOutput);
-        }
-        if (event.type === "progress") progress.progress(event.page, event.completed);
-        if (event.type === "cancelled") printStatus(`Scan interrupted after ${event.completed.toLocaleString("en-US")} page(s)`, values.json ? process.stderr : process.stdout);
-      },
-    });
+    try {
+      result = await scan(plan, {
+        signal,
+        fetch,
+        renderer,
+        limit: requested,
+        checkpointStore: store,
+        retainCheckpoint: Boolean(store),
+        async onBatch(pages) {
+          for (const page of pages) collected.set(page.url, page);
+          await writePartial();
+        },
+        onEvent(event) {
+          if (event.type === "scan-start") printStatus(`Starting crawl: up to ${event.total.toLocaleString("en-US")} page(s)`, values.json ? process.stderr : process.stdout);
+          if (event.type === "resume") progress.resume(event.completed);
+          if (event.type === "resume") printStatus(`Resuming from checkpoint: ${event.completed.toLocaleString("en-US")} page(s) already available`, values.json ? process.stderr : process.stdout);
+          if (event.type === "retry") {
+            progress.retry();
+            printStatus(`Retrying request (attempt ${event.attempt}) after ${event.delayMs} ms`, progressOutput);
+          }
+          if (event.type === "progress") progress.progress(event.page, event.completed);
+          if (event.type === "cancelled") printStatus(`Scan interrupted after ${event.completed.toLocaleString("en-US")} page(s)`, values.json ? process.stderr : process.stdout);
+        },
+      });
+    } finally { progress.stop(); }
     for (const page of result.pages) collected.set(page.url, page);
     await writePartial(true);
     if (result.partial || selection.mode !== "step" || requested >= selection.target) break;

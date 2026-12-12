@@ -64,8 +64,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.22.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
-[release notes](docs/releases/0.22.0.md) for coverage and result details.
+Release candidate: **0.23.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
+[release notes](docs/releases/0.23.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -676,7 +676,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.22.0
+      - uses: MelnixDev/seo-crawl-audit@v0.23.0
         id: seo
         with:
           url: https://preview.example.com/
@@ -797,3 +797,7 @@ Non-TTY and `--json` scans honor the resolved `maxPages` from configuration (or 
 ### GEO technical checks
 
 Use the opt-in `seo_audit_geo` MCP tool for explicit same-origin URLs. It checks declared bot policies, challenge markers, snippet restrictions, semantic content and attribution, structured-data syntax/shapes, and optional AI guidance files. Missing `llms.txt` is advisory, never a requirement. See [GEO checks and limitations](docs/geo.md).
+
+### Narrow an Issues export
+
+Choose **Indexing allowed** to keep HTML pages with no observed indexing block. This does not confirm search engine inclusion. Enter comma-separated paths or absolute URLs such as /prices-drop, /best-sales, /new-products. Exact paths include every query variant. Absolute URLs also match the origin. These filters affect issue CSV and duplicate peers, leaving the snapshot and Pages export intact. Non-TTY scans send progress to stderr every ten seconds.

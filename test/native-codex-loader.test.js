@@ -84,7 +84,10 @@ test('Codex native loader discovers plugin tools and scans with an empty inherit
   const pluginServer = status.data.find(server => server.pluginId === 'seo-crawl-audit@seo-native-loader-test');
   assert.ok(pluginServer, `native loader must expose MCP server: ${stderr}`);
   assert.equal(pluginServer.toolsError, null);
-  assert.equal(Object.keys(pluginServer.tools).length, 8);
+  assert.deepEqual(Object.keys(pluginServer.tools).sort(), [
+    'seo_audit_check', 'seo_audit_compare', 'seo_audit_geo', 'seo_audit_history', 'seo_audit_issues',
+    'seo_audit_plan', 'seo_audit_report', 'seo_audit_rules', 'seo_audit_scan', 'seo_audit_verify_titles',
+  ]);
   const call = (tool, args) => rpc('mcpServer/tool/call', { threadId, server: pluginServer.name, tool, arguments: args });
   const scan = await call('seo_audit_scan', { workspace, url: `http://127.0.0.1:${server.address().port}/`, sitemap: 'none', maxPages: 1, delay: 0, output: 'baseline.json', report: 'scan.html' });
   assert.ok(!scan.isError, JSON.stringify(scan));

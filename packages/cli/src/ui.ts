@@ -118,14 +118,25 @@ export function createProgressReporter(
   persistent: boolean,
   output: NodeJS.WriteStream = process.stdout,
   now: () => number = Date.now,
-): { retry(): void; progress(page: PageSnapshot, completed: number): void } {
+  heartbeat: Pick<NodeJS.WriteStream, "write"> = process.stderr,
+): { stop(): void; resume(count: number): void; retry(): void; progress(page: PageSnapshot, completed: number): void } {
   const startedAt = now();
   let retries = 0;
   let errors = 0;
+  let count = 0;
+  const timer = output.isTTY || !target ? undefined : setInterval(() => {
+    heartbeat.write(formatProgress(count, target, { elapsedMs: now() - startedAt, errors, retries }) + "\n");
+  }, 10_000);
+  timer?.unref();
+  const stop = () => clearInterval(timer);
   const failed = new Set<string>();
   return {
+    stop,
+    resume(completed) { count = completed; if (count >= target) stop(); },
     retry() { retries += 1; },
     progress(page, completed) {
+      count = completed;
+      if (count >= target) stop();
       if ((page.error || (page.status !== null && page.status >= 400)) && !failed.has(page.url)) {
         failed.add(page.url);
         errors += 1;
