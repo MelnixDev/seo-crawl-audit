@@ -47,6 +47,7 @@ export function validateConfig(input: unknown): Partial<ScanConfigV1> {
   const allowed = new Set([
     "$schema", "schemaVersion", "url", "sitemap", "maxPages", "concurrency", "delay", "timeout",
     "respectRobots", "includeQuery", "trailingSlash", "maxRedirects", "maxResponseBytes", "enabledRules",
+    "structuredData",
     "severityOverrides", "suppressions", "regressionBudgets", "report",
   ]);
   for (const key of Object.keys(value)) {
@@ -88,6 +89,18 @@ export function validateConfig(input: unknown): Partial<ScanConfigV1> {
       throw new Error("enabledRules must be null or an array of rule IDs");
     }
     result.enabledRules = value.enabledRules as string[] | null;
+  }
+  if (value.structuredData !== undefined) {
+    const policy = object(value.structuredData, "structuredData");
+    if (Object.keys(policy).some(key => !["faq", "required"].includes(key)) ||
+        (policy.faq !== undefined && typeof policy.faq !== "boolean")) throw new Error("invalid structuredData policy");
+    const required = object(policy.required === undefined ? {} : policy.required, "structuredData.required");
+    const name = /^[A-Za-z][A-Za-z0-9]*$/;
+    for (const [type, fields] of Object.entries(required)) {
+      if (!name.test(type) || !Array.isArray(fields) || fields.some(field => typeof field !== "string" || !name.test(field))
+          || new Set(fields).size !== fields.length) throw new Error("invalid structuredData.required fields");
+    }
+    result.structuredData = { faq: policy.faq === true, required: required as Record<string, string[]> };
   }
   if (value.severityOverrides !== undefined) {
     const overrides = object(value.severityOverrides, "severityOverrides");

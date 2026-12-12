@@ -64,8 +64,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Release candidate: **0.23.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
-[release notes](docs/releases/0.23.0.md) for coverage and result details.
+Release candidate: **0.24.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
+[release notes](docs/releases/0.24.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -676,7 +676,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.23.0
+      - uses: MelnixDev/seo-crawl-audit@v0.24.0
         id: seo
         with:
           url: https://preview.example.com/
@@ -801,3 +801,11 @@ Use the opt-in `seo_audit_geo` MCP tool for explicit same-origin URLs. It checks
 ### Narrow an Issues export
 
 Choose **Indexing allowed** to keep HTML pages with no observed indexing block. This does not confirm search engine inclusion. Enter comma-separated paths or absolute URLs such as /prices-drop, /best-sales, /new-products. Exact paths include every query variant. Absolute URLs also match the origin. These filters affect issue CSV and duplicate peers, leaving the snapshot and Pages export intact. Non-TTY scans send progress to stderr every ten seconds.
+
+### Optional JSON-LD policy
+
+Add this section to seo-audit.config.json to check inline FAQPage → mainEntity → Question (name, acceptedAnswer) → Answer (text) and require nonempty fields on matching nodes.
+
+    {"structuredData":{"faq":true,"required":{"BlogPosting":["headline","author"],"Product":["name"],"Offer":["price"]}}}
+
+JSON syntax remains a separate check. Field lists use direct properties on explicit types, including Article, BreadcrumbList or custom types. Missing types do not trigger findings. Arrays, nested objects and @graph are visited to depth 64. Plain type names and schema.org type URLs work. No remote context expansion, @id resolution, full vocabulary validation, microdata or provider rich-result eligibility check is performed. Both options default off.

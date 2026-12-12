@@ -18,6 +18,16 @@
     "maxRedirects": { "type": "integer", "minimum": 0, "maximum": 50 },
     "maxResponseBytes": { "type": "integer", "minimum": 1024 },
     "enabledRules": { "type": ["array", "null"], "items": { "type": "string" }, "uniqueItems": true },
+    "structuredData": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "faq": { "type": "boolean" },
+        "required": {
+          "type": "object", "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9]*$" },
+          "additionalProperties": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9]*$" } }
+        }
+      }
+    },
     "severityOverrides": {
       "type": "object",
       "additionalProperties": { "enum": ["error", "warning", "info"] }

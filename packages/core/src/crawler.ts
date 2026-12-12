@@ -29,6 +29,7 @@ interface CrawlerOptions extends ScanOptions {
   robots?: RobotsData;
   sitemapMaxUrls?: number;
   enabledRules?: string[] | null;
+  structuredData?: import("./types.js").ScanConfigV1["structuredData"];
   severityOverrides?: Record<string, Severity>;
   suppressions?: Suppression[];
   regressionBudgets?: Record<string, number>;

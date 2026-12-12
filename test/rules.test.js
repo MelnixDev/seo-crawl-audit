@@ -101,3 +101,35 @@ test("configured sitemap failures become a site-level issue", () => {
   assert.equal(issue.scope, "site");
   assert.equal(issue.severity, "error");
 });
+
+import { validateConfig, diff } from "../packages/core/dist/index.js";
+const policy = { faq:true, required:{ BlogPosting:["headline","author"], Offer:["price"] } };
+function structured(value, config = policy) {
+  return createBaseline({startUrl:"https://site.test/",options:validateConfig({structuredData:config}),
+    pages:[{url:"https://site.test/",status:200,jsonLd:[{valid:true,value},{valid:false,error:"syntax"}]}]});
+}
+const structuredFindings = s => audit(s).filter(i=>["invalid-faq-structure","structured-field-missing"].includes(i.rule));
+test("FAQ shape and field policy have distinct paths, independent of JSON syntax",()=>{
+  const data = {"@graph":[{"@type":"FAQPage",mainEntity:[{"@type":"Question",name:" ",acceptedAnswer:[{"@type":"Answer",text:42}]},{}]},
+    {"@type":["Article","BlogPosting"],headline:"ok",author:[],offers:{"@type":"Offer"}}]};
+  const snapshot = structured(data);
+  assert.deepEqual(structuredFindings(snapshot).map(i=>i.after.path).sort(),[
+    "jsonLd[0].@graph[0].mainEntity[0].acceptedAnswer[0].text",
+    "jsonLd[0].@graph[0].mainEntity[0].name","jsonLd[0].@graph[0].mainEntity[1]",
+    "jsonLd[0].@graph[1].author","jsonLd[0].@graph[1].offers.price"
+  ]);
+  assert.equal(audit(snapshot).filter(i=>i.rule==="malformed-json-ld").length,1);
+  assert.deepEqual(structuredFindings(structured(data,{})),[]);
+  assert.equal(diff(structured(data,{}),snapshot).newIssues.length,0);
+  assert.equal(structuredFindings(structured({"@type":"FAQPage"})).length,1);
+  assert.equal(structuredFindings(structured({"@type":"FAQPage",mainEntity:{"@type":"Question",name:"Why?"}})).length,1);
+});
+test("valid inline answers, references, zero prices and unrelated contexts are quiet",()=>{
+  assert.deepEqual(structuredFindings(structured([
+    {"@type":"https://schema.org/FAQPage",mainEntity:[{"@id":"#ref"},{"@type":"Question",name:"Why?",acceptedAnswer:{"@type":"Answer",text:{"@value":"Because"}}}]},
+    {"@type":"BlogPosting",headline:"ok",author:{"@id":"#author"}},
+    {"@type":"Offer",price:0},{"@type":"FAQPage","@context":"https://other.example/"},null
+  ])),[]);
+  for(const setting of [{faq:1},{wrong:true},{required:{Article:["a","a"]}},{required:{Offer:["@type"]}}])
+    assert.throws(()=>validateConfig({structuredData:setting}),/structuredData/);
+});
