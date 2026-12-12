@@ -28,6 +28,23 @@
         }
       }
     },
+    "languages": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "routes": {
+          "type": "object", "propertyNames": { "pattern": "^/(?:[^/:?#]+/)*:locale/$" },
+          "additionalProperties": {
+            "type": "object", "propertyNames": { "pattern": "^[^/?#]+$" },
+            "additionalProperties": { "type": "string", "minLength": 2 }
+          }
+        },
+        "overrides": {
+          "type": "object", "propertyNames": { "pattern": "^/[^?#]*$" },
+          "additionalProperties": { "type": ["string","null"], "minLength": 2 }
+        },
+        "hreflang": { "type": "boolean" }
+      }
+    },
     "severityOverrides": {
       "type": "object",
       "additionalProperties": { "enum": ["error", "warning", "info"] }

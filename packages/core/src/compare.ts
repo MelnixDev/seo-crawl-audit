@@ -31,7 +31,7 @@ export function diff(
   const comparableUrlPolicy = sameSnapshotUrlPolicy(previous, current);
   const complete = !current.partial && !current.truncated && comparableUrlPolicy;
   const checkedUrls = new Set(current.pages.map((page) => page.url));
-  const previousIssues = new Map(audit({ ...previous, config: { ...previous.config, structuredData: current.config.structuredData } }, ruleSet).map((candidate) => [candidate.fingerprint, candidate]));
+  const previousIssues = new Map(audit({ ...previous, config: { ...previous.config, languages: current.config.languages, structuredData: current.config.structuredData } }, ruleSet).map((candidate) => [candidate.fingerprint, candidate]));
   const currentIssues = new Map(audit(current, ruleSet).map((candidate) => [candidate.fingerprint, candidate]));
   const newIssues: Issue[] = [];
   const ongoingIssues: Issue[] = [];

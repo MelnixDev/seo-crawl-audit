@@ -44,6 +44,9 @@ const UK_RULE_LABELS: Readonly<Record<string, string>> = {
   "invalid-hreflang": "Некоректний hreflang",
   "invalid-faq-structure": "Некоректна структура FAQPage",
   "structured-field-missing": "Відсутнє поле JSON-LD",
+  "route-language-mismatch": "Мова не відповідає маршруту",
+  "conflicting-hreflang": "Конфлікт hreflang",
+  "hreflang-language-mismatch": "Мова цільової сторінки не відповідає hreflang",
   "malformed-json-ld": "Некоректний JSON-LD",
   "http-on-https-site": "HTTP URL на HTTPS-сайті",
   "invalid-language": "Некоректне оголошення мови",
@@ -98,6 +101,9 @@ const UK_REMEDIATIONS: Readonly<Record<string, string>> = {
   "invalid-hreflang": "Використайте коректні мовні теги та доступні HTTP(S) alternate URL.",
   "invalid-faq-structure": "Перевірте mainEntity, назву Question та acceptedAnswer з текстом Answer за вказаним шляхом.",
   "structured-field-missing": "Заповніть вказане поле або перегляньте вимоги проєкту до JSON-LD.",
+  "route-language-mismatch": "Задайте lang відповідно до маршруту або додайте точний виняток. Для сторінки вибору мови вкажіть null.",
+  "conflicting-hreflang": "Залиште одну цільову URL-адресу для кожного мовного тегу на сторінці.",
+  "hreflang-language-mismatch": "Звірте адресу альтернативної сторінки та її lang зі значенням hreflang.",
   "malformed-json-ld": "Виправте JSON-синтаксис у блоці структурованих даних.",
   "http-on-https-site": "Використовуйте HTTPS для внутрішніх URL і metadata.",
   "invalid-language": "Вкажіть коректний мовний тег BCP 47 в елементі html.",
@@ -159,6 +165,9 @@ function ukrainianMessage(issue: Partial<Issue>, ruleId: string): string {
     case "invalid-hreflang": return "Оголошення hreflang некоректне";
     case "invalid-faq-structure": return "Структура FAQPage не відповідає очікуваній формі";
     case "structured-field-missing": return "У JSON-LD бракує поля, передбаченого налаштуваннями проєкту";
+    case "route-language-mismatch": return "Атрибут lang відсутній або не відповідає мові маршруту";
+    case "conflicting-hreflang": return "Для одного тегу hreflang задано різні URL";
+    case "hreflang-language-mismatch": return "Мова завантаженої сторінки не відповідає hreflang";
     case "malformed-json-ld": return "Блок JSON-LD містить некоректний JSON";
     case "http-on-https-site": return "HTTPS-сайт посилається на внутрішній HTTP URL";
     case "invalid-language": return "Оголошення мови HTML некоректне";

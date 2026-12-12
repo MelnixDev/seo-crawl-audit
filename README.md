@@ -64,8 +64,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Release candidate: **0.24.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
-[release notes](docs/releases/0.24.0.md) for coverage and result details.
+Release candidate: **0.25.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
+[release notes](docs/releases/0.25.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -676,7 +676,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.24.0
+      - uses: MelnixDev/seo-crawl-audit@v0.25.0
         id: seo
         with:
           url: https://preview.example.com/
@@ -809,3 +809,11 @@ Add this section to seo-audit.config.json to check inline FAQPage → mainEntity
     {"structuredData":{"faq":true,"required":{"BlogPosting":["headline","author"],"Product":["name"],"Offer":["price"]}}}
 
 JSON syntax remains a separate check. Field lists use direct properties on explicit types, including Article, BreadcrumbList or custom types. Missing types do not trigger findings. Arrays, nested objects and @graph are visited to depth 64. Plain type names and schema.org type URLs work. No remote context expansion, @id resolution, full vocabulary validation, microdata or provider rich-result eligibility check is performed. Both options default off.
+
+### Optional language policy
+
+    {"languages":{"routes":{"/:locale/":{"ua":"uk","en":"en"},"/blog/:locale/":{"fr":"fr-CA"}},"overrides":{"/en/gateway":null,"/ua/help":"en"},"hreflang":true}}
+
+The longest literal prefix before :locale selects a case-sensitive segment map. Unknown segments have no default. Exact pathname overrides ignore query strings and take precedence. A null value skips the optional checks for that page. Successful HTML pages with missing or mismatched lang are flagged. Invalid syntax has its own rule. Language tags use Intl.Locale normalization. A generic expected language accepts regional variants. Explicit region or script must match the route requirement.
+
+The optional hreflang check reports conflicting URLs per normalized tag, including x-default. It compares languages only for observed successful HTML targets with valid lang. Generic tags are compatible with regional tags. It skips language comparison for x-default and makes no additional requests.
