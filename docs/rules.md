@@ -268,3 +268,15 @@ Check mainEntity, Question name and acceptedAnswer with Answer text at the indic
 ### structured-field-missing
 
 Supply the configured field or revise the project field requirements.
+
+### route-language-mismatch
+
+Set html lang to the language configured for this path or add an exact override. Use null to skip an intentional gateway.
+
+### conflicting-hreflang
+
+Keep one target URL per language tag on the source page.
+
+### hreflang-language-mismatch
+
+Verify the alternate URL and its HTML language against the declared hreflang.

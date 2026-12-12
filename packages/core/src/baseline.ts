@@ -127,6 +127,7 @@ function defaultConfig(input: BaselineInput): ScanConfigV1 {
     maxResponseBytes: options.maxResponseBytes ?? 5 * 1024 * 1024,
     enabledRules: options.enabledRules ?? null,
     ...(options.structuredData !== undefined ? { structuredData: options.structuredData } : {}),
+    ...(options.languages !== undefined ? { languages: options.languages } : {}),
     severityOverrides: options.severityOverrides ?? {},
     suppressions: options.suppressions ?? [],
     regressionBudgets: options.regressionBudgets ?? {},

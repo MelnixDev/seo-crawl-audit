@@ -133,3 +133,31 @@ test("valid inline answers, references, zero prices and unrelated contexts are q
   for(const setting of [{faq:1},{wrong:true},{required:{Article:["a","a"]}},{required:{Offer:["@type"]}}])
     assert.throws(()=>validateConfig({structuredData:setting}),/structuredData/);
 });
+
+const languages = {routes:{"/:locale/":{ua:"uk",en:"en",br:"pt-BR",blog:"en"},"/blog/:locale/":{ua:"uk"}},
+  overrides:{"/en/gateway":null,"/ua/custom":"fr"},hreflang:true};
+function languageIssues(rows,options=validateConfig({languages})){
+  const snapshot=createBaseline({startUrl:"https://site.test/",options,pages:rows.map(([path,lang,extra])=>({
+    url:"https://site.test"+path,status:200,contentType:"text/html",lang,...extra
+  }))});
+  return audit(snapshot).filter(i=>["route-language-mismatch","conflicting-hreflang","hreflang-language-mismatch"].includes(i.rule));
+}
+
+test("language policy handles exact overrides, regional tags, exceptions and missing lang",()=>{
+  const rows=[["/ua/p","UK-ua"],["/en/gateway?x=1",null],["/ua/custom","fr-CA"],["/br/","pt-br"],["/blog/ua/page","uk"],
+    ["/unknown/",null],["/blog/zz/",null],["/en/file",null,{contentType:"application/pdf"}],["/ua/redirect","en",{finalUrl:"https://site.test/en"}],
+    ["/en/missing",null],["/br/wrong","pt-PT"],["/blog/ua/bad","en"]];
+  assert.equal(languageIssues(rows,{}).length,0);
+  assert.deepEqual(languageIssues(rows).map(i=>[i.after.path,i.after.expected,i.after.lang]),[
+    ["/blog/ua/bad","uk","en"],["/br/wrong","pt-BR","pt-PT"],["/en/missing","en",null]]);
+  for(const config of [{foo:1},{routes:{"/ua":{}}},{overrides:{"/":"en_US"}},{routes:{"/:locale/":{"a/b":"fr"}}},{overrides:{"bad":null}}])
+    assert.throws(()=>validateConfig({languages:config}),/languages/);
+});
+test("alternate checks deduplicate tags and skip gateways, failed or unknown targets and x-default",()=>{
+  const hreflang = [["UK","/ua/"],["uk","/ua/"],["uk","/en/"],["x-default","/en/"],["fr","/en/gateway"],
+    ["en-GB","/en/"],["fr-CA","/fr/"],["pl","/404"],["de","/absent"],["bad_tag","/en/"]]
+    .map(([lang,path])=>({lang,url:"https://site.test"+path}));
+  const findings=languageIssues([["/","en",{hreflang}],["/ua/","uk-UA"],["/en/","en"],["/fr/","fr-FR"],["/en/gateway","en"],["/404","en",{status:404}]]);
+  assert.deepEqual(findings.map(i=>i.rule).sort(),["conflicting-hreflang","hreflang-language-mismatch","hreflang-language-mismatch"]);
+  assert.deepEqual(findings.find(i=>i.rule==="conflicting-hreflang").after.urls,["https://site.test/en/","https://site.test/ua/"]);
+});

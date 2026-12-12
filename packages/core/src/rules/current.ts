@@ -1,4 +1,5 @@
 import { structuredDataIssues } from "./structuredData.js";
+import { languagesIssues } from "./languages.js";
 import type { Issue, PageSnapshot, SnapshotV2 } from "../types.js";
 import { evaluateTitleSimilarity, indexableTitlePage } from "./title-similarity.js";
 import { createIssue } from "./registry.js";
@@ -97,6 +98,7 @@ export function evaluateCurrentRules(snapshot: SnapshotV2): Issue[] {
     if (snapshot.sitemap && !sitemapUrls.has(page.url) && !hasDirective(page.robots, "noindex") && (page.status ?? 500) < 400) add(createIssue("crawlable-not-in-sitemap", page.url, "Crawlable page is absent from the sitemap", { actual: false }));
     for (const alternate of page.hreflang) if (!validLanguage(alternate.lang) || !alternate.url) add(createIssue("invalid-hreflang", page.url, "Hreflang declaration is invalid", { actual: alternate }, alternate));
     if (snapshot.config.structuredData) for (const issue of structuredDataIssues(page, snapshot.config.structuredData)) add(issue);
+    if (snapshot.config.languages) for (const issue of languagesIssues(page, snapshot.config.languages, pageByUrl)) add(issue);
     for (const [index, block] of page.jsonLd.entries()) if (!block.valid) add(createIssue("malformed-json-ld", page.url, "JSON-LD block contains invalid JSON", { actual: block.error, index }, index));
     if (snapshot.siteUrl.startsWith("https:") && [page.url, page.canonical, ...page.internalLinks].some((url) => url?.startsWith("http:"))) add(createIssue("http-on-https-site", page.url, "HTTPS site references an internal HTTP URL", { actual: [page.url, page.canonical, ...page.internalLinks].filter((url) => url?.startsWith("http:")) }));
     if (page.lang && !validLanguage(page.lang)) add(createIssue("invalid-language", page.url, "HTML language declaration is invalid", { actual: page.lang }));

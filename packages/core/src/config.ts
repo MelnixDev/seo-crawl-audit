@@ -48,6 +48,7 @@ export function validateConfig(input: unknown): Partial<ScanConfigV1> {
     "$schema", "schemaVersion", "url", "sitemap", "maxPages", "concurrency", "delay", "timeout",
     "respectRobots", "includeQuery", "trailingSlash", "maxRedirects", "maxResponseBytes", "enabledRules",
     "structuredData",
+    "languages",
     "severityOverrides", "suppressions", "regressionBudgets", "report",
   ]);
   for (const key of Object.keys(value)) {
@@ -101,6 +102,31 @@ export function validateConfig(input: unknown): Partial<ScanConfigV1> {
           || new Set(fields).size !== fields.length) throw new Error("invalid structuredData.required fields");
     }
     result.structuredData = { faq: policy.faq === true, required: required as Record<string, string[]> };
+  }
+  if (value.languages !== undefined) {
+    const policy = object(value.languages, "languages");
+    if (Object.keys(policy).some(key => !["routes", "overrides", "hreflang"].includes(key)) ||
+        (policy.hreflang !== undefined && typeof policy.hreflang !== "boolean")) throw new Error("invalid languages policy");
+    const language = (tag: unknown): string => {
+      if (typeof tag === "string") {
+        try { return new Intl.Locale(tag).baseName; } catch { /* report the configuration field */ }
+      }
+      throw new Error("invalid languages tag");
+    };
+    const routes: Record<string, Record<string, string>> = {};
+    for (const [pattern, mapping] of Object.entries(object(policy.routes === undefined ? {} : policy.routes, "languages.routes"))) {
+      if (!/^\/(?:[^/:?#]+\/)*:locale\/$/.test(pattern)) throw new Error("languages.routes must end with /:locale/");
+      routes[pattern] = Object.fromEntries(Object.entries(object(mapping, pattern)).map(([slug, tag]) => {
+        if (!slug || /[/?#]/.test(slug)) throw new Error("invalid languages route segment");
+        return [slug, language(tag)];
+      }));
+    }
+    const overrides: Record<string, string | null> = {};
+    for (const [path, tag] of Object.entries(object(policy.overrides === undefined ? {} : policy.overrides, "languages.overrides"))) {
+      if (!/^\/[^?#]*$/.test(path)) throw new Error("invalid languages override path");
+      overrides[path] = tag === null ? null : language(tag);
+    }
+    result.languages = { routes, overrides, hreflang: policy.hreflang === true };
   }
   if (value.severityOverrides !== undefined) {
     const overrides = object(value.severityOverrides, "severityOverrides");

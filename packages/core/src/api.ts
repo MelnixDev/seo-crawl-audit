@@ -134,6 +134,7 @@ export async function scan(
     maxResponseBytes: config.maxResponseBytes,
     enabledRules: config.enabledRules,
     ...(config.structuredData !== undefined ? { structuredData: config.structuredData } : {}),
+    ...(config.languages !== undefined ? { languages: config.languages } : {}),
     severityOverrides: config.severityOverrides,
     suppressions: config.suppressions,
     regressionBudgets: config.regressionBudgets,

@@ -5,7 +5,6 @@ import { parseCliArgs, withFileConfig } from "./args.js";
 import { checkCommand, compareCommand, historyCommand, reportCommand, retryCommand, scanCommand, statusCommand } from "./commands.js";
 import { initCommand } from "./init.js";
 import { doctorCommand } from "./doctor.js";
-import { agentInitCommand } from "./agent-init.js";
 import { verifyTitlesCommand } from "./verify-titles.js";
 
 export { parseScanMenuSelection } from "./ui.js";
@@ -166,7 +165,10 @@ export async function main(
     }
     if (values.help) { console.log(HELP); return 0; }
     if (values.version) { console.log(ENGINE_VERSION); return 0; }
-    try { return await agentInitCommand(values); }
+    try {
+      const { agentInitCommand } = await import("./agent-init.js");
+      return await agentInitCommand(values);
+    }
     catch (error) { console.error(`seo-audit: ${error instanceof Error ? error.message : String(error)}`); return 2; }
   }
   if (positionals[0] === "status") {

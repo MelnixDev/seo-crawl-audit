@@ -64,6 +64,7 @@ function withPolicy(snapshot: SnapshotV2, policy: SnapshotV2["config"]): Snapsho
   return { ...snapshot, config: { ...snapshot.config,
     enabledRules: policy.enabledRules,
     structuredData: policy.structuredData,
+    languages: policy.languages,
     severityOverrides: policy.severityOverrides,
     suppressions: policy.suppressions,
     regressionBudgets: policy.regressionBudgets,

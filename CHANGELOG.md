@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.25.0 — 2026-12-12
+
+- Map explicit route segments to expected HTML languages. Exact path overrides can exclude gateways. Unknown segments have no fallback.
+- Optionally detect conflicting hreflang URLs and incompatible languages on observed alternate pages.
+- Load agent-init only when invoked and verify it from the installed npm tarball.
+
 ## 0.24.0 — 2026-12-12
 
 - Enable optional inline FAQPage shape checks and per-type field requirements for JSON-LD. Reports distinguish invalid JSON, FAQ structure and project policy.

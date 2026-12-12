@@ -279,3 +279,15 @@ Run `seo-audit scan https://example.com/collection --no-sitemap --include-query 
 ### structured-field-missing
 
 Заповніть вказане поле або перегляньте вимоги проєкту до JSON-LD.
+
+### route-language-mismatch
+
+Задайте lang відповідно до маршруту або додайте точний виняток. Для сторінки вибору мови вкажіть null.
+
+### conflicting-hreflang
+
+Залиште одну цільову URL-адресу для кожного мовного тегу на сторінці.
+
+### hreflang-language-mismatch
+
+Звірте адресу альтернативної сторінки та її lang зі значенням hreflang.

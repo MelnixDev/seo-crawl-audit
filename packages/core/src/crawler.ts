@@ -30,6 +30,7 @@ interface CrawlerOptions extends ScanOptions {
   sitemapMaxUrls?: number;
   enabledRules?: string[] | null;
   structuredData?: import("./types.js").ScanConfigV1["structuredData"];
+  languages?: import("./types.js").ScanConfigV1["languages"];
   severityOverrides?: Record<string, Severity>;
   suppressions?: Suppression[];
   regressionBudgets?: Record<string, number>;

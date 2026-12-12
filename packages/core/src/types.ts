@@ -23,6 +23,7 @@ export interface ScanConfigV1 {
   maxResponseBytes: number;
   enabledRules: string[] | null;
   structuredData?: { faq?: boolean; required?: Record<string, string[]> } | undefined;
+  languages?: { routes?: Record<string, Record<string, string>>; overrides?: Record<string, string | null>; hreflang?: boolean } | undefined;
   severityOverrides: Record<string, Severity>;
   suppressions: Suppression[];
   regressionBudgets: Record<string, number>;

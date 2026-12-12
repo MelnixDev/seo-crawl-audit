@@ -20,7 +20,7 @@ export interface ComparisonSummaryV1 {
   from: { generatedAt: string; siteUrl: string; pages: number; partial: boolean; truncated: boolean; configurationHash: string; engineVersion: string; ruleSetVersion: string };
   to: ComparisonSummaryV1["from"];
   coverage: { common: number; onlyBefore: number; onlyAfter: number; complete: boolean };
-  evaluationPolicy: { source: "after"; enabledRules: string[] | null; structuredData?: SnapshotV2["config"]["structuredData"]; severityOverrides: Record<string, Severity>; suppressions: SnapshotV2["config"]["suppressions"]; regressionBudgets: Record<string, number> };
+  evaluationPolicy: { source: "after"; enabledRules: string[] | null; structuredData?: SnapshotV2["config"]["structuredData"]; languages?: SnapshotV2["config"]["languages"]; severityOverrides: Record<string, Severity>; suppressions: SnapshotV2["config"]["suppressions"]; regressionBudgets: Record<string, number> };
   warnings: ComparisonWarning[];
   beforeFindings: Record<Severity, number>;
   afterFindings: Record<Severity, number>;
@@ -90,6 +90,7 @@ export function buildLocalComparison(previous: SnapshotV2, current: SnapshotV2, 
     ...snapshot.config,
     enabledRules: effective.enabledRules,
     structuredData: effective.structuredData,
+    languages: effective.languages,
     severityOverrides: effective.severityOverrides,
     suppressions: effective.suppressions,
     regressionBudgets: effective.regressionBudgets,
@@ -124,6 +125,7 @@ export function buildLocalComparison(previous: SnapshotV2, current: SnapshotV2, 
   if (previous.generatedAt === current.generatedAt) warnings.push("same-timestamp");
   if (JSON.stringify(previous.config.enabledRules) !== JSON.stringify(effective.enabledRules)
     || JSON.stringify(previous.config.structuredData) !== JSON.stringify(effective.structuredData)
+    || JSON.stringify(previous.config.languages) !== JSON.stringify(effective.languages)
     || JSON.stringify(previous.config.severityOverrides) !== JSON.stringify(effective.severityOverrides)
     || JSON.stringify(previous.config.suppressions) !== JSON.stringify(effective.suppressions)) warnings.push("evaluation-policy-changed");
   const entries: Array<{ lifecycle: Lifecycle; issue: Issue }> = [
@@ -143,6 +145,7 @@ export function buildLocalComparison(previous: SnapshotV2, current: SnapshotV2, 
       complete: sameSnapshotUrlPolicy(previous, current) && !(previous.partial || previous.truncated || current.partial || current.truncated) },
     evaluationPolicy: { source: "after", enabledRules: effective.enabledRules ? [...effective.enabledRules] : null,
       ...(effective.structuredData ? { structuredData: effective.structuredData } : {}),
+      ...(effective.languages ? { languages: effective.languages } : {}),
       severityOverrides: { ...effective.severityOverrides }, suppressions: effective.suppressions.map((entry) => ({ ...entry })),
       regressionBudgets: { ...effective.regressionBudgets } },
     warnings, beforeFindings: findingCounts(beforeFindings), afterFindings: findingCounts(afterFindings),
