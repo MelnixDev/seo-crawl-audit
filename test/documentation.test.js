@@ -30,6 +30,7 @@ test("README report screenshots are present and linked from the npm README", asy
     ["report-pages.png", [1425, 990]],
     ["report-analytics.png", [1425, 990]],
     ["report-issues.png", [1425, 990]],
+    ["report-duplicates.png", [1425, 990]],
   ]);
   const [rootReadme, packageReadme] = await Promise.all([
     readFile(new URL("../README.md", import.meta.url), "utf8"),
