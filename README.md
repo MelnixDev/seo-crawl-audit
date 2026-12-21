@@ -11,7 +11,7 @@ without a subscription or credit card. Open source under the
 [MIT license](LICENSE).
 
 A local-first crawler with HTML reports, versioned JSON
-snapshots and nine MCP tools for Codex, Claude Code and Claude Desktop. Plan a
+snapshots and ten MCP tools for Codex, Claude Code and Claude Desktop. Plan a
 bounded crawl, inspect concrete URL findings and compare runs after a deployment.
 No SEO service account or SEO API key is required. Scans default to 100 pages
 and respect robots.txt.
@@ -21,7 +21,7 @@ and respect robots.txt.
 [Choose your installation](docs/native-plugins.md) ·
 [CLI quick start](#requirements-and-installation)
 
-The screenshots show the actual 0.25.0 interface with controlled local fixtures or deterministic demonstration data. They contain no personal workspace paths or customer audits; the regression example is synthetic.
+The screenshots show the actual 0.26.0 interface with controlled local fixtures or deterministic demonstration data. They contain no personal workspace paths or customer audits; the regression example is synthetic.
 
 ## Verify expected HTML titles
 
@@ -64,8 +64,8 @@ npx seo-crawl-audit retry baseline.json --status 503 --all --output retry.json
 
 Omit `--status` to select previous HTTP 400–599 and network failures. The default budget remains 100; `--all` explicitly selects the entire failure set. Output is a separate, subset-labelled snapshot/report, and source snapshots are preserved. [Retry guide](https://github.com/MelnixDev/seo-crawl-audit/blob/main/docs/retry.md).
 
-Current npm release: **0.25.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
-[release notes](docs/releases/0.25.0.md) for coverage and result details.
+Current npm release: **0.26.0**. In Issues, select Duplicate title, Duplicate description or Duplicate content to compare matching URLs in expandable groups. See the
+[release notes](docs/releases/0.26.0.md) for coverage and result details.
 No public directory listing or client endorsement is implied. The CLI remains
 available through npm; its [quick start](#requirements-and-installation) is below.
 
@@ -78,7 +78,7 @@ rankings, traffic or complete site coverage.
 
 ![SEO Crawl Audit reference report rendered from deterministic four-page example data](docs/site/media/native-report-pages.png)
 
-This report was rendered by the 0.25.0 engine from deterministic reference data:
+This report was rendered by the 0.26.0 engine from deterministic reference data:
 four example pages and eight synthetic historical runs. It is not a live audit
 of quotes.toscrape.com or an installed AI-client interface. [Watch the report walkthrough](docs/site/media/native-workflow.mp4).
 
@@ -101,9 +101,9 @@ follow progress, and open the generated local report. Choose Quick (100),
 Standard (1,000), Full sitemap, or a Custom page limit. Full sitemap first shows
 the discovered URL count and requires explicit confirmation above 5,000 URLs.
 
-### Overview and local history
+### Overview and priorities
 
-![SEO Crawl Audit summary cards and local scan history](docs/images/report-overview.png)
+![SEO Crawl Audit summary cards and priority checks](docs/images/report-overview.png)
 
 The overview keeps scan coverage, issue counts, and locally stored trends in
 one place. The example screenshot uses synthetic history, not live crawl data.
@@ -139,8 +139,13 @@ indexed by a search engine.
 
 ![SEO Crawl Audit interactive issue statistics](docs/images/report-analytics.png)
 
-Select a severity, rule, lifecycle state, or page template to filter the issue
-table immediately.
+Select chart rows to combine severity, check, owner or lifecycle, and page
+template filters. **Share** shows each count as a percentage of all issues.
+Remove a filter with × or use **View issues** to inspect matching URLs.
+
+**What to fix first** opens a check across all pages. Choose **Restore previous
+filters** to return to your selection. For duplicate checks, switch between
+**Table** and **Groups** to compare URLs.
 
 ### Filtered issue table
 
@@ -684,7 +689,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: MelnixDev/seo-crawl-audit@v0.25.0
+      - uses: MelnixDev/seo-crawl-audit@v0.26.0
         id: seo
         with:
           url: https://preview.example.com/

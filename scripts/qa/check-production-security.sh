@@ -38,7 +38,7 @@ check() {
 
 for path in / /plugins/ /demo/ /report.html /regression-demo/failed.html /regression-demo/passed.html \
     /site.css /agent-prompt.js /npm-downloads.js /plugins/installation-prompts.js /media/logo.png /media/github.svg \
-    /media/native-report-pages.png /media/regression-demo-noindex.webp /robots.txt /sitemap.xml; do
+    /media/native-report-analytics.png /media/native-report-overview.png /media/native-report-issues.png /media/native-workflow.mp4 /media/native-demo-report.html /media/native-report-pages.png /media/regression-demo-noindex.webp /robots.txt /sitemap.xml; do
   check 200 "$path"
 done
 

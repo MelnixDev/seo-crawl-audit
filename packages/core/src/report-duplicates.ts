@@ -14,7 +14,7 @@ export const duplicateStyle = `
 
 export const duplicateControls = `
 <div id="duplicate-tools" hidden>
-  <button type="button" id="duplicate-mode"></button>
+  <div class="switch-set"><button type="button" id="duplicate-table"></button><button type="button" id="duplicate-mode"></button></div>
   <select id="duplicate-size"><option value="0"></option><option value="2"></option><option value="3"></option></select>
   <button type="button" id="duplicate-expand"></button>
 </div>`;
@@ -53,7 +53,10 @@ export const duplicateScript = `
     groupBox.replaceChildren();
     groupBox.hidden=!supported||!preferGroups;
     groupSize.hidden=expand.hidden=groupBox.hidden;
-    groupMode.textContent=preferGroups?(uk?"Таблиця":"Show table"):(uk?"Групувати":"Group duplicates");
+    groupMode.textContent=uk?"Групи":"Groups";
+    groupMode.setAttribute("aria-pressed",String(preferGroups));
+    byId("duplicate-table").textContent=uk?"Таблиця":"Table";
+    byId("duplicate-table").setAttribute("aria-pressed",String(!preferGroups));
     groupSize.setAttribute("aria-label",uk?"Розмір групи":"Group size");
     const names=uk?["Усі групи","Рівно 2 URL","3 і більше URL"]:["All groups","Exactly 2 URLs","3 or more URLs"];
     names.forEach((name,i)=>groupSize.options[i].textContent=name);
@@ -93,6 +96,7 @@ export const duplicateScript = `
     for(const box of groupBox.children)box.open=open;
     updateExpand();
   });
-  groupMode.addEventListener("click",()=>{preferGroups=!preferGroups;currentPage=1;render()});
+  byId("duplicate-table").addEventListener("click",()=>{preferGroups=false;currentPage=1;render()});
+  groupMode.addEventListener("click",()=>{preferGroups=true;currentPage=1;render()});
   groupSize.addEventListener("change",()=>{currentPage=1;render()});
 `;

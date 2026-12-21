@@ -427,3 +427,26 @@ test("Issues scope ignores pagination and respects path boundaries and origins",
   assert.equal(matches("https://b.com/new"), false);
   assert.deepEqual(["a","b","c"].filter(scope("", true, new Map([["a",{ix:"allowed"}],["b",{ix:"noindex"}]]))), ["a"]);
 });
+
+test("priority navigation isolates the rule and restores the entire filter state", async () => {
+  const { filterScript } = await import("../packages/core/dist/report-filters.js");
+  const controls = ["warning","title-length","/shop","seo","page","allowed","/old","3"].map(value=>({value}));
+  const api = new Function("controls", `
+    const [severity,rule,template,owner,search,scope,exclude,groupSize]=controls;
+    let activeTab="new",exactIssueUrl="https://example.com/page",currentPage=4,preferGroups=false,searchTimer;
+    function setActiveTab(tab){activeTab=tab}
+    function render(){}
+    const target={click(){},focus(){},scrollIntoView(){}};
+    const document={querySelector:()=>target},byId=()=>target;
+    ${filterScript}
+    return {snapshot, openPriority, restore:()=>applySnapshot(savedFilters)};
+  `)(controls);
+  const original = api.snapshot();
+  api.openPriority("duplicate-title");
+  assert.deepEqual(api.snapshot(), {
+    values:["","duplicate-title","","","","","","0"],
+    activeTab:"",exactIssueUrl:null,currentPage:1,preferGroups:true,
+  });
+  api.restore();
+  assert.deepEqual(api.snapshot(), original);
+});

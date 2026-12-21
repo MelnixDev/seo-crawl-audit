@@ -256,7 +256,7 @@ export const REPORT_COPY = {
     issue: "issue",
     issues: "issues",
     docs: "docs",
-    footer: "Generated locally. No report data was uploaded.",
+    footer: "Last updated",
   },
   uk: {
     language: "Мова",
@@ -305,6 +305,6 @@ export const REPORT_COPY = {
     issue: "проблема",
     issues: "проблем",
     docs: "довідка",
-    footer: "Створено локально. Дані звіту нікуди не завантажувалися.",
+    footer: "Оновлено",
   },
 } as const;

@@ -25,12 +25,12 @@ test("English and Ukrainian rule references cover the same built-in rules", asyn
 test("README report screenshots are present and linked from the npm README", async () => {
   const screenshots = new Map([
     ["report-local-ui.png", [1425, 990]],
-    ["report-overview.png", [1425, 990]],
-    ["report-metrics.png", [1425, 990]],
-    ["report-pages.png", [1425, 990]],
-    ["report-analytics.png", [1425, 990]],
-    ["report-issues.png", [1425, 990]],
-    ["report-duplicates.png", [1425, 990]],
+    ["report-overview.png", [2850, 1980]],
+    ["report-metrics.png", [2850, 1980]],
+    ["report-pages.png", [2850, 1980]],
+    ["report-analytics.png", [2850, 1980]],
+    ["report-issues.png", [2850, 1980]],
+    ["report-duplicates.png", [2850, 1980]],
   ]);
   const [rootReadme, packageReadme] = await Promise.all([
     readFile(new URL("../README.md", import.meta.url), "utf8"),

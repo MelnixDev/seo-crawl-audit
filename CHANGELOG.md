@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.0 — 2026-12-21
+
+- Select a priority to open its issues, then restore the previous filters in one click.
+- Combine chart filters, remove individual selections and see matching counts before opening Issues.
+- Switch between counts and shares of all issues, or between tables and duplicate groups.
+- Show the report timestamp in the footer in English and Ukrainian.
+- Load CLI help and project initialization on demand. Verify both commands from the installed npm archive.
+
 ## 0.25.0 — 2026-12-12
 
 - Map explicit route segments to expected HTML languages. Exact path overrides can exclude gateways. Unknown segments have no fallback.

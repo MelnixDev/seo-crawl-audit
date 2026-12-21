@@ -104,6 +104,15 @@ try {
   const cliPackage = JSON.parse(await readFile(resolve(projectRoot, "packages/cli/package.json"), "utf8"));
   assert.equal(cliPackage.bin["seo-crawl-audit"], "bin/seo-audit.js");
   assert.equal(cliPackage.bin["seo-audit-mcp"], "bin/seo-audit-mcp.js");
+  const { stdout: helpOutput } = await run(process.execPath, [
+    join(temporaryRoot, "node_modules/seo-crawl-audit/bin/seo-audit.js"), "--help",
+  ], temporaryRoot);
+  assert.match(helpOutput, /seo-audit scan <url>/);
+  const { stdout: projectOutput } = await run(process.execPath, [
+    join(temporaryRoot, "node_modules/seo-crawl-audit/bin/seo-audit.js"),
+    "init", "https://example.com/", "--directory", temporaryRoot, "--yes", "--json",
+  ], temporaryRoot);
+  assert.equal(JSON.parse(projectOutput).command, "init");
   const { stdout: initOutput } = await run(process.execPath, [
     join(temporaryRoot, "node_modules/seo-crawl-audit/bin/seo-audit.js"),
     "agent-init", "--platform", "codex", "--directory", temporaryRoot, "--json",

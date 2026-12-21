@@ -11,7 +11,7 @@ for (const path of [
   'plugins/index.html', 'plugins/installation-prompts.js',
   'media/logo.png', 'media/codex.svg', 'media/claude-color.svg', 'media/github.svg',
   'media/CLIENT-ICONS-LICENSE.txt', 'media/native-demo-report.html',
-  'media/native-report-pages.png', 'media/native-report-issues.png',
+  'media/native-report-analytics.png', 'media/native-report-pages.png', 'media/native-report-issues.png',
   'media/native-report-overview.png', 'media/native-workflow.mp4',
   'media/regression-demo-noindex.webp',
 ]) {
