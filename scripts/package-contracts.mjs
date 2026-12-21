@@ -46,6 +46,8 @@ try {
   const builtCli = await readFile(resolve(projectRoot, "packages/cli/bundle/cli.js"), "utf8");
   const builtServer = await readFile(resolve(projectRoot, "packages/cli/bundle/server.js"), "utf8");
   assert.ok(cliBundle && cliBundle.size <= 500 * 1024, `CLI bundle is ${cliBundle?.size ?? 0} bytes`);
+  assert.ok(cliPaths.includes("bundle/parser.js"), "Shared parser missing from CLI package");
+  for (const code of [builtCli,builtServer]) assert.match(code, /from"\.\/parser\.js"/);
   assert.ok(serverBundle, "Local UI server bundle is missing");
   assert.ok(comparisonWorkerBundle, "Local comparison worker bundle is missing");
   assert.ok(trendWorkerBundle, "Local trend worker bundle is missing");

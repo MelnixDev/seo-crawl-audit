@@ -385,10 +385,12 @@ test("report theme keeps site defaults and readable custom-brand selections", ()
   const selectedStyle = themed.match(/\.report-nav button\[aria-selected="true"\]\{([^}]*)\}/)?.[1] ?? "";
   assert.match(selectedStyle, /background:var\(--accent\)/);
   assert.match(selectedStyle, /color:var\(--accent-text\)/);
-  assert.match(selectedStyle, /border-color:var\(--i\)/, "white agency accents must keep a visible selected boundary");
+  assert.match(selectedStyle, /border-color:transparent/);
   for (const [color, foreground] of [["#000000", "#fff"], ["#ffffff", "#000"], ["#ffff00", "#000"], ["#123456", "#fff"]]) {
     const html = renderHtmlReport({ ...base, branding: { primaryColor: color } });
     assert.ok(html.includes(`--accent:${color};--accent-text:${foreground}`));
+    const branded = html.match(/\.report-nav button\[aria-selected="true"\]\{([^}]*)\}/)?.[1] ?? "";
+    assert.match(branded, /border-color:var\(--i\)/, "white agency accents must keep a visible selected boundary");
   }
   const rejected = renderHtmlReport({ ...base, branding: { primaryColor: "#000000;--injected:yes" } });
   assert.doesNotMatch(rejected, /--injected:/);
@@ -449,4 +451,17 @@ test("priority navigation isolates the rule and restores the entire filter state
   });
   api.restore();
   assert.deepEqual(api.snapshot(), original);
+});
+
+test("report icons and motion are embedded and respect reduced motion", async () => {
+  const { icons } = await import("../packages/core/dist/report-icons.js");
+  const html = renderHtmlReport({ pages: [], issues: [] });
+  assert.equal(Object.keys(icons).length, 24);
+  for (const path of Object.values(icons)) {
+    assert.match(path, /^[MLCZ0-9 ,.|-]+$/);
+    assert.ok(html.includes(path));
+  }
+  assert.match(html, /prefers-reduced-motion:no-preference/);
+  assert.match(html, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
+  assert.match(html, /"aria-hidden":true/);
 });

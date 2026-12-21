@@ -1,6 +1,6 @@
 {
   "name": "seo-crawl-audit-workspace",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -27,7 +27,7 @@
     "plugins:test": "npm run plugins:build && node --test test/native-plugins.test.js",
     "plugins:release-assets": "node scripts/prepare-native-release.mjs",
     "design:generate": "node scripts/generate-design-system.mjs",
-    "design:check": "node scripts/generate-design-system.mjs --check"
+    "design:check": "node scripts/generate-design-system.mjs --check && node scripts/report-icons.mjs --check"
   },
   "engines": {
     "node": ">=20.19"

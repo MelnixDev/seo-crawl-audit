@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.26.1 — 2026-12-21
+
+- Add 24 offline vector icons for navigation, chart labels, priority checks and filter controls.
+- Replace panel borders with spacing and selected backgrounds. Keep table dividers and keyboard focus.
+- Animate tab, page and display mode changes. Respect reduced motion preferences.
+- Refresh the example, report screenshots and 60 fps video.
+- Update parse5 to 8.1.1 for [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84) and share the parser between the CLI and local server.
+
 ## 0.26.0 — 2026-12-21
 
 - Select a priority to open its issues, then restore the previous filters in one click.

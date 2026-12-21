@@ -1,6 +1,6 @@
 {
   "name": "seo-crawl-audit",
-  "version": "0.26.0",
+  "version": "0.26.1",
   "description": "Free, open-source, local-first SEO crawler and regression audit tool.",
   "type": "module",
   "bin": {
@@ -20,7 +20,7 @@
   ],
   "scripts": {
     "build": "tsc -b",
-    "bundle": "esbuild dist/cli.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --external:./help.js --external:./init.js --external:./agent-init.js --external:./server.js --external:playwright --outfile=bundle/cli.js && esbuild dist/help.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/help.js && esbuild dist/init.js --alias:@seo-crawl-audit/core=../core/dist/version.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/init.js && esbuild dist/agent-init.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/agent-init.js && esbuild dist/server.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --external:playwright --outfile=bundle/server.js && esbuild dist/comparison-worker.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/comparison-worker.js && esbuild dist/trend-worker.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/trend-worker.js"
+    "bundle": "esbuild parser-entry.mjs --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/parser.js && esbuild dist/cli.js --bundle --alias:parse5=./parser.js --external:./parser.js --platform=node --target=node20 --format=esm --minify --charset=utf8 --external:./help.js --external:./init.js --external:./agent-init.js --external:./server.js --external:playwright --outfile=bundle/cli.js && esbuild dist/help.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/help.js && esbuild dist/init.js --alias:@seo-crawl-audit/core=../core/dist/version.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/init.js && esbuild dist/agent-init.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/agent-init.js && esbuild dist/server.js --bundle --alias:parse5=./parser.js --external:./parser.js --platform=node --target=node20 --format=esm --minify --charset=utf8 --external:playwright --outfile=bundle/server.js && esbuild dist/comparison-worker.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/comparison-worker.js && esbuild dist/trend-worker.js --bundle --platform=node --target=node20 --format=esm --minify --charset=utf8 --outfile=bundle/trend-worker.js"
   },
   "keywords": [
     "seo",
@@ -56,7 +56,8 @@
     }
   },
   "devDependencies": {
-    "@seo-crawl-audit/core": "0.26.0",
-    "@seo-crawl-audit/renderer-playwright": "0.26.0"
+    "@seo-crawl-audit/core": "0.26.1",
+    "@seo-crawl-audit/renderer-playwright": "0.26.1",
+    "parse5": "^8.1.1"
   }
 }

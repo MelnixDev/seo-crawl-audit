@@ -1,6 +1,6 @@
 // Embedded in the offline report. Keep untrusted values out of HTML strings.
 export const duplicateStyle = `
-#duplicate-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 20px;border-bottom:1px solid var(--l)}
+#duplicate-tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 20px;}
 #duplicate-tools select{width:auto;max-width:100%}
 #duplicate-groups details{border-top:1px solid var(--l);padding:12px 20px;overflow-wrap:anywhere}
 #duplicate-groups summary{cursor:pointer;font-weight:600;display:flex;gap:12px;align-items:center}
@@ -14,7 +14,7 @@ export const duplicateStyle = `
 
 export const duplicateControls = `
 <div id="duplicate-tools" hidden>
-  <div class="switch-set"><button type="button" id="duplicate-table"></button><button type="button" id="duplicate-mode"></button></div>
+  <div class="modes"><button type="button" id="duplicate-table"></button><button type="button" id="duplicate-mode"></button></div>
   <select id="duplicate-size"><option value="0"></option><option value="2"></option><option value="3"></option></select>
   <button type="button" id="duplicate-expand"></button>
 </div>`;
@@ -57,6 +57,7 @@ export const duplicateScript = `
     groupMode.setAttribute("aria-pressed",String(preferGroups));
     byId("duplicate-table").textContent=uk?"Таблиця":"Table";
     byId("duplicate-table").setAttribute("aria-pressed",String(!preferGroups));
+    mark(groupMode,"groups");mark(byId("duplicate-table"),"table");
     groupSize.setAttribute("aria-label",uk?"Розмір групи":"Group size");
     const names=uk?["Усі групи","Рівно 2 URL","3 і більше URL"]:["All groups","Exactly 2 URLs","3 or more URLs"];
     names.forEach((name,i)=>groupSize.options[i].textContent=name);
@@ -96,7 +97,7 @@ export const duplicateScript = `
     for(const box of groupBox.children)box.open=open;
     updateExpand();
   });
-  byId("duplicate-table").addEventListener("click",()=>{preferGroups=false;currentPage=1;render()});
-  groupMode.addEventListener("click",()=>{preferGroups=true;currentPage=1;render()});
+  byId("duplicate-table").addEventListener("click",()=>{preferGroups=false;currentPage=1;render();reveal(tbody)});
+  groupMode.addEventListener("click",()=>{preferGroups=true;currentPage=1;render();reveal(groupBox)});
   groupSize.addEventListener("change",()=>{currentPage=1;render()});
 `;

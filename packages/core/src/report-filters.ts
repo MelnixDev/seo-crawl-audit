@@ -1,30 +1,62 @@
+import { icons } from "./report-icons.js";
 // The offline report runs without a framework or network access.
 export const filterStyle = `
-.filter-summary,.switch-set{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.filter-summary{padding:10px 12px;border:1px solid var(--l);border-radius:var(--r);background:var(--s);margin-bottom:18px;font-size:14px}
+.finder{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;background:var(--s);margin-bottom:18px;font-size:14px}
 #overview-filters{position:sticky;top:8px;z-index:2}
 #result-filters{margin:12px}
-.filter-summary button,.switch-set button{padding:6px 11px;font-size:13px;font-weight:600;min-height:34px}
-.filter-summary .chip,.chart-button[aria-pressed=true]{background:#edf3ff;border-color:#4466bb;color:#183974}
-.filter-summary .chip{overflow-wrap:anywhere;white-space:normal;max-width:100%}
-.filter-summary .count{margin-left:auto;font-variant-numeric:tabular-nums}
-.filter-summary .jump,.filter-summary .jump:hover{background:#244cac;color:white;border-color:#244cac}
-.filter-summary .conflict{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#fff6e2;color:#784700;border-radius:6px}
+.finder button,.modes button{padding:6px 11px;font-size:13px;font-weight:600;min-height:34px}
+.finder .chip,.chart-button[aria-pressed=true]{background:#e2ebff;color:#183974}
+.finder .chip{overflow-wrap:anywhere;white-space:normal;max-width:100%}
+.finder .count{margin-left:auto;font-variant-numeric:tabular-nums}
+.finder .jump{background:#244cac;color:white}
+.finder .conflict{width:100%;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#fff6e2;color:#784700;border-radius:6px}
 .conflict button{margin-left:auto;color:inherit;background:transparent;border-color:transparent;text-decoration:underline}
-.chart-button[aria-pressed=true] .chart-label-text:before{content:"✓ ";color:#244cac;font-weight:bold}
-.chart-button:hover .chart-label-text{text-decoration:underline;text-underline-offset:3px}
+.glyph{height:1.2em;width:1.2em;vertical-align:-.22em;margin-right:.42em;pointer-events:none}
+.glyph path+path{stroke:#ed5037}
+[aria-selected=true] .glyph path,.modes .glyph path{stroke:currentColor}
+.chart-label-text .glyph{display:none}
+[aria-pressed=true] .chart-label-text .glyph{display:inline}
+.finder button,.tabs button,.actions button{border:none}
+.finder button:hover,.tabs button:hover,.actions button:hover{background:var(--w)}
+.finder .jump:hover{background:#193f99}
+.priority-item strong{display:flex;align-items:flex-start;line-height:1.35}
+.priority-item strong .glyph{flex:none;margin-top:1px}
+.chart-title h3{line-height:1.3}
+@media(prefers-reduced-motion:no-preference){
+  [aria-selected=true] .glyph,[aria-pressed=true] .glyph{animation:confirm .28s cubic-bezier(.2,.8,.25,1)}
+  .modes:before,.priority-item .open-rule{transition:transform .23s cubic-bezier(.2,.8,.2,1)}
+  .priority-item:hover .open-rule{transform:translateX(3px)}
+  @keyframes confirm{0%{transform:scale(.81)}56%{transform:scale(1.05)}100%{transform:scale(1)}}
+}
 .priority-list .priority-item{display:flex;flex-direction:column;align-items:flex-start}
 .priority-item .open-rule{margin-top:auto;padding-top:12px;color:#234da9;font-size:14px;font-weight:700}
-.switch-set{gap:2px;background:#e8edf5;border-radius:10px;padding:3px;width:fit-content}
-.switch-set button{border:0;background:transparent;color:#435370;border-radius:7px}
-.switch-set button[aria-pressed=true]{background:white;color:#183974;box-shadow:0 1px 3px #18397426}
+.modes{gap:2px;display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;background:#e8edf5;border-radius:10px;padding:3px;width:fit-content}
+.modes button{border:0;background:transparent;color:#435370;border-radius:7px}
+.modes button[aria-pressed=true]{color:#183974}
+.modes:before{content:"";position:absolute;inset:3px 50% 3px 3px;border-radius:7px;background:white;box-shadow:0 1px 3px #18397426;z-index:-1}
+.modes:has(button:last-child[aria-pressed=true]):before{transform:translateX(100%)}
+
 #issues-view,#overview-filters{scroll-margin-top:16px}
-@media(prefers-reduced-motion:no-preference){.switch-set button,.chart-button,.priority-item{transition:background-color .16s ease-out,border-color .16s ease-out,box-shadow .16s ease-out}.priority-item .open-rule{transition:transform .18s ease-out}.priority-item:hover .open-rule{transform:translateX(3px)}}
-@media(max-width:700px){#overview-filters{position:static}.filter-summary button,.switch-set button{min-height:44px}}
-@media print{.filter-summary,.switch-set,.open-rule{display:none!important}}
+
+@media(max-width:700px){#overview-filters{position:static}.finder button,.modes button{min-height:44px}}
+@media print{.finder,.modes,.open-rule{display:none!important}}
 `;
 
 export const filterScript = `
+  const paths=${JSON.stringify(icons)};
+  function mark(el,key){
+    const node=tag=>document.createElementNS("http://www.w3.org/2000/svg",tag),svg=node("svg");
+    for(const [k,v] of Object.entries({class:"glyph",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":true}))svg.setAttribute(k,v);
+    for(const d of paths[key].split("|")){
+      const line=node("path");line.setAttribute("d",d);svg.append(line)
+    }
+    el.prepend(svg);
+  }
+  function reveal(el,dir=0){
+    if(!el?.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    el.getAnimations().forEach(a=>a.cancel());
+    el.animate([{opacity:.4,transform:"translate("+dir*14+"px,"+(dir?0:8)+"px)"},{opacity:1,transform:"none"}],{duration:245,easing:"cubic-bezier(.18,.75,.22,1)"});
+  }
   const fields=[severity,rule,template,owner,search,scope,exclude,groupSize];
   let savedFilters=null,percentages=false;
   function snapshot(){
@@ -72,16 +104,16 @@ export const filterScript = `
       panel.hidden=!report.issues.length||(!overview&&!active.length&&!savedFilters);
       if(panel.hidden)continue;
       if(overview){
-        const modes=document.createElement("div");modes.className="switch-set";
+        const modes=document.createElement("div");modes.className="modes";
         for(const mode of [false,true]){
           const title=mode?(uk?"Частка":"Share"):(uk?"Кількість":"Count");
           const toggle=filterButton(modes,title,()=>{
-            percentages=mode;renderAnalytics();syncChartButtons();updateFilters();
+            percentages=mode;renderAnalytics();syncChartButtons();for(const b of modes.children)b.setAttribute("aria-pressed",String(b===toggle));reveal(document.querySelector(".analytics-grid"));
             panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
           });
-          toggle.setAttribute("aria-pressed",String(mode===percentages));
+          mark(toggle,mode?"share":"count");toggle.setAttribute("aria-pressed",String(mode===percentages));
         }
-        panel.append(modes);
+        panel.append(modes);if(active.length)mark(panel,"filter");
       }
       for(const field of active){
         const chip=filterButton(panel,label(field)+" ×",()=>{remove(field);panel.querySelector("button")?.focus({preventScroll:true})},"chip");
@@ -92,9 +124,9 @@ export const filterScript = `
       count.textContent=number(lastFiltered.length)+" "+text.of+" "+number(report.issues.length);
       panel.append(count);
       if(overview&&lastFiltered.length)filterButton(panel,uk?"До результатів →":"View issues →",()=>{savedFilters=null;navigateResults()},"jump");
-      if(!overview&&savedFilters)filterButton(panel,uk?"↶ Повернути попередні фільтри":"↶ Restore previous filters",()=>{
+      if(!overview&&savedFilters)mark(filterButton(panel,uk?"Повернути попередні фільтри":"Restore previous filters",()=>{
         applySnapshot(savedFilters);savedFilters=null;render();navigateResults(true);
-      });
+      }),"undo");
       if(!lastFiltered.length&&active.length){
         const warning=document.createElement("div");warning.className="conflict";
         warning.textContent=uk?"За цими фільтрами нічого не знайдено.":"No issues match these filters.";
