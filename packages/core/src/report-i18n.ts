@@ -9,6 +9,9 @@ export interface LocalizedIssueText {
 }
 
 function englishRuleLabel(ruleId: string): string {
+  if (ruleId === "x-robots-noindex") return "Noindex in X-Robots-Tag";
+  if (ruleId === "orphan-sitemap-page") return "Sitemap page without internal links";
+  if (ruleId === "description-removed") return "Meta description removed";
   const text = ruleId.replaceAll("-", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -26,21 +29,21 @@ const UK_RULE_LABELS: Readonly<Record<string, string>> = {
   "canonical-target-redirect": "Ціль canonical перенаправляється",
   "redirect-loop": "Цикл перенаправлень",
   "long-redirect-chain": "Довгий ланцюжок перенаправлень",
-  "sitemap-unavailable": "Sitemap недоступний",
-  "noindex-in-sitemap": "Noindex у sitemap",
-  "redirect-in-sitemap": "Перенаправлення у sitemap",
-  "missing-title": "Відсутній title",
-  "duplicate-title": "Дубльований title",
-  "pagination-title-duplicate": "Критичні дублікати title пагінації",
-  "near-duplicate-title": "Дуже схожі title",
-  "title-length": "Довжина title",
-  "missing-description": "Відсутній description",
-  "duplicate-description": "Дубльований description",
-  "description-length": "Довжина description",
+  "sitemap-unavailable": "Карта сайту недоступна",
+  "noindex-in-sitemap": "Noindex у карті сайту",
+  "redirect-in-sitemap": "Перенаправлення у карті сайту",
+  "missing-title": "Немає заголовка",
+  "duplicate-title": "Однакові заголовки",
+  "pagination-title-duplicate": "Критичні дублікати заголовків сторінок пагінації",
+  "near-duplicate-title": "Схожі заголовки",
+  "title-length": "Довжина заголовка",
+  "missing-description": "Немає метаопису",
+  "duplicate-description": "Однакові метаописи",
+  "description-length": "Довжина метаопису",
   "missing-h1": "Відсутній H1",
   "broken-internal-link": "Неробоче внутрішнє посилання",
-  "orphan-sitemap-page": "Ізольована сторінка sitemap",
-  "crawlable-not-in-sitemap": "Сторінка відсутня у sitemap",
+  "orphan-sitemap-page": "Сторінка без внутрішніх посилань",
+  "crawlable-not-in-sitemap": "Сторінка відсутня у карті сайту",
   "invalid-hreflang": "Некоректний hreflang",
   "invalid-faq-structure": "Некоректна структура FAQPage",
   "structured-field-missing": "Відсутнє поле JSON-LD",
@@ -60,14 +63,14 @@ const UK_RULE_LABELS: Readonly<Record<string, string>> = {
   "page-missing": "Сторінку не перевірено",
   "status-regression": "Регресія HTTP-статусу",
   "new-noindex": "Новий noindex",
-  "title-removed": "Title видалено",
-  "title-changed": "Title змінено",
-  "description-removed": "Description видалено",
+  "title-removed": "Заголовок видалено",
+  "title-changed": "Заголовок змінено",
+  "description-removed": "Метаопис видалено",
   "canonical-removed": "Canonical видалено",
   "canonical-changed": "Canonical змінено",
   "h1-removed": "H1 видалено",
   "redirect-changed": "Перенаправлення змінено",
-  "sitemap-url-count-drop": "Зменшення URL у sitemap",
+  "sitemap-url-count-drop": "Зменшення URL у карті сайту",
 };
 
 const UK_REMEDIATIONS: Readonly<Record<string, string>> = {
@@ -76,28 +79,28 @@ const UK_REMEDIATIONS: Readonly<Record<string, string>> = {
   noindex: "Приберіть noindex, якщо сторінка має з’являтися в пошуку.",
   "x-robots-noindex": "Приберіть noindex із X-Robots-Tag, якщо сторінка має індексуватися.",
   "robots-blocked": "Дозвольте URL у robots.txt, якщо його потрібно сканувати.",
-  "missing-canonical": "Вкажіть бажаний canonical URL, якщо можливі дублікати адреси.",
+  "missing-canonical": "Якщо сторінка має кілька адрес, укажіть основну в rel=\"canonical\".",
   "invalid-canonical": "Використайте абсолютний або коректний відносний HTTP(S) canonical URL.",
   "cross-domain-canonical": "Підтвердьте зовнішній canonical або вкажіть потрібний URL цього сайту.",
   "canonical-target-error": "Спрямуйте canonical на доступний URL, дозволений для індексації.",
   "canonical-target-redirect": "Звірте редірект і вкажіть потрібну кінцеву canonical-адресу. Сам редірект не доводить проблеми індексації.",
   "redirect-loop": "Приберіть циклічний маршрут перенаправлень.",
   "long-redirect-chain": "Перенаправляйте одразу на кінцеву адресу.",
-  "sitemap-unavailable": "Відновіть коректний і доступний XML sitemap.",
-  "noindex-in-sitemap": "Приберіть URL із sitemap або дозвольте його індексацію.",
-  "redirect-in-sitemap": "Замініть URL у sitemap на його кінцеву canonical-адресу.",
-  "missing-title": "Додайте унікальний описовий HTML title.",
-  "duplicate-title": "Напишіть title, який унікально описує цю сторінку.",
-  "pagination-title-duplicate": "Додайте номер сторінки до title; збережіть коректні canonical і перевірте причину виключення в Search Console.",
-  "near-duplicate-title": "Перегляньте схожі title та наміри сторінок. Схожість не доводить виключення з індексу.",
-  "title-length": "Зробіть title стислим і змістовним, зазвичай 10–60 символів.",
-  "missing-description": "Додайте корисний meta description.",
-  "duplicate-description": "Напишіть унікальний meta description для цієї сторінки.",
-  "description-length": "Зробіть description корисним і зазвичай довжиною 50–160 символів.",
+  "sitemap-unavailable": "Відновіть доступ до XML-карти сайту.",
+  "noindex-in-sitemap": "Приберіть URL із карти сайту або дозвольте його індексацію.",
+  "redirect-in-sitemap": "Замініть URL у карті сайту на його кінцеву canonical-адресу.",
+  "missing-title": "Додайте заголовок сторінки в тег title.",
+  "duplicate-title": "Створіть унікальний заголовок сторінки.",
+  "pagination-title-duplicate": "Додайте номер сторінки до заголовка. Збережіть коректні canonical і перевірте причину виключення в Search Console.",
+  "near-duplicate-title": "Порівняйте заголовки й призначення сторінок. Схожість не доводить виключення з індексу.",
+  "title-length": "Уточніть заголовок сторінки. Орієнтир — 10–60 символів.",
+  "missing-description": "Стисло опишіть сторінку в метатегу description.",
+  "duplicate-description": "Напишіть унікальний метаопис сторінки.",
+  "description-length": "Уточніть метаопис сторінки. Орієнтир — 50–160 символів.",
   "missing-h1": "Додайте один зрозумілий основний заголовок.",
   "broken-internal-link": "Оновіть або приберіть внутрішнє посилання чи відновіть його ціль.",
-  "orphan-sitemap-page": "Додайте змістовні внутрішні посилання на сторінку із sitemap.",
-  "crawlable-not-in-sitemap": "Додайте сторінку до sitemap або свідомо виключіть її.",
+  "orphan-sitemap-page": "Додайте змістовні внутрішні посилання на сторінку із карти сайту.",
+  "crawlable-not-in-sitemap": "Додайте сторінку до карти сайту або свідомо виключіть її.",
   "invalid-hreflang": "Використайте коректні мовні теги та доступні HTTP(S) alternate URL.",
   "invalid-faq-structure": "Перевірте mainEntity, назву Question та acceptedAnswer з текстом Answer за вказаним шляхом.",
   "structured-field-missing": "Заповніть вказане поле або перегляньте вимоги проєкту до JSON-LD.",
@@ -116,15 +119,15 @@ const UK_REMEDIATIONS: Readonly<Record<string, string>> = {
   "robots-changed": "Перевірте зміну robots.txt і підтвердьте, що доступ для сканування змінено свідомо.",
   "page-missing": "Додайте сторінку до перевірки або підтвердьте, що її видалено свідомо.",
   "status-regression": "Відновіть попередню успішну HTTP-відповідь.",
-  "new-noindex": "Приберіть новий noindex, якщо його не додано навмисно.",
-  "title-removed": "Відновіть змістовний title.",
-  "title-changed": "Перевірте та підтвердьте змінений title.",
-  "description-removed": "Відновіть корисний meta description.",
-  "canonical-removed": "Відновіть canonical.",
+  "new-noindex": "Якщо сторінка має бути в пошуку, приберіть noindex.",
+  "title-removed": "Відновіть заголовок сторінки.",
+  "title-changed": "Перевірте, чи новий заголовок відповідає вмісту сторінки.",
+  "description-removed": "Відновіть метаопис сторінки.",
+  "canonical-removed": "Відновіть посилання rel=\"canonical\".",
   "canonical-changed": "Підтвердьте, що нова ціль canonical свідома й коректна.",
   "h1-removed": "Відновіть зрозумілий основний заголовок.",
   "redirect-changed": "Підтвердьте, що нова ціль перенаправлення свідома.",
-  "sitemap-url-count-drop": "Дослідіть втрату URL у sitemap і поверніть пропущені сторінки для індексації.",
+  "sitemap-url-count-drop": "Дослідіть втрату URL у карті сайту і поверніть пропущені сторінки для індексації.",
 };
 
 function actual(issue: Partial<Issue>): unknown {
@@ -146,22 +149,22 @@ function ukrainianMessage(issue: Partial<Issue>, ruleId: string): string {
     case "canonical-target-redirect": return "Ціль canonical перенаправляється на інший фактичний URL";
     case "canonical-target-error": return "Ціль canonical недоступна";
     case "long-redirect-chain": return `Сторінка використовує ${String(value ?? 0)} перенаправлень`;
-    case "sitemap-unavailable": return "Не вдалося завантажити налаштований sitemap";
-    case "noindex-in-sitemap": return "URL із sitemap позначений noindex";
-    case "redirect-in-sitemap": return "URL із sitemap перенаправляється";
-    case "missing-title": return "Сторінка не має title";
-    case "pagination-title-duplicate": return "Критичне дублювання title сторінок пагінації";
-    case "near-duplicate-title": return "Title дуже схожий на іншу перевірену сторінку";
-    case "duplicate-title": return "Кілька сторінок мають однаковий title";
-    case "title-length": return `Довжина title — ${String(value ?? 0)} символів`;
-    case "missing-description": return "Сторінка не має meta description";
-    case "duplicate-description": return "Кілька сторінок мають однаковий meta description";
-    case "description-length": return `Довжина description — ${String(value ?? 0)} символів`;
+    case "sitemap-unavailable": return "Не вдалося завантажити карту сайту";
+    case "noindex-in-sitemap": return "URL із карти сайту позначений noindex";
+    case "redirect-in-sitemap": return "URL із карти сайту перенаправляється";
+    case "missing-title": return "На сторінці немає тега title";
+    case "pagination-title-duplicate": return "Критичне дублювання заголовків сторінок пагінації";
+    case "near-duplicate-title": return "Інша сторінка має схожий заголовок";
+    case "duplicate-title": return "Кілька сторінок мають однаковий заголовок";
+    case "title-length": return `Кількість символів у заголовку — ${String(value ?? 0)}`;
+    case "missing-description": return "На сторінці немає метаопису";
+    case "duplicate-description": return "Кілька сторінок мають однаковий метаопис";
+    case "description-length": return `Кількість символів у метаописі — ${String(value ?? 0)}`;
     case "missing-h1": return "Сторінка не містить заголовка H1";
     case "multiple-h1": return `Сторінка містить H1 у кількості: ${String(value ?? 0)}`;
     case "broken-internal-link": return "Внутрішнє посилання веде на недоступну сторінку";
-    case "orphan-sitemap-page": return "На сторінку із sitemap не знайдено внутрішніх посилань";
-    case "crawlable-not-in-sitemap": return "Доступна для сканування сторінка відсутня у sitemap";
+    case "orphan-sitemap-page": return "На сторінку із карти сайту не знайдено внутрішніх посилань";
+    case "crawlable-not-in-sitemap": return "Доступна для сканування сторінка відсутня у карті сайту";
     case "invalid-hreflang": return "Оголошення hreflang некоректне";
     case "invalid-faq-structure": return "Структура FAQPage не відповідає очікуваній формі";
     case "structured-field-missing": return "У JSON-LD бракує поля, передбаченого налаштуваннями проєкту";
@@ -180,14 +183,14 @@ function ukrainianMessage(issue: Partial<Issue>, ruleId: string): string {
     case "page-missing": return "Сторінку не було перевірено";
     case "status-regression": return `HTTP-статус погіршився з ${String(issue.before ?? "невідомо")} до ${String(issue.after ?? "відсутній")}`;
     case "new-noindex": return "Тепер сторінка містить директиву noindex";
-    case "title-removed": return "Title сторінки видалено";
-    case "title-changed": return "Title сторінки змінено";
-    case "description-removed": return "Meta description видалено";
+    case "title-removed": return "Заголовок сторінки видалено";
+    case "title-changed": return "Заголовок сторінки змінено";
+    case "description-removed": return "Метаопис видалено";
     case "canonical-removed": return "Canonical URL видалено";
     case "canonical-changed": return "Canonical URL змінено";
     case "h1-removed": return "Усі заголовки H1 видалено";
     case "redirect-changed": return "Кінцевий URL перенаправлення змінено";
-    case "sitemap-url-count-drop": return `Кількість URL у sitemap зменшилася на ${String((Number(issue.before) || 0) - (Number(issue.after) || 0))}`;
+    case "sitemap-url-count-drop": return `Кількість URL у карті сайту зменшилася на ${String((Number(issue.before) || 0) - (Number(issue.after) || 0))}`;
     default: return issue.message ?? "Перевірте проблему та підтвердьте очікувану поведінку.";
   }
 }
@@ -228,7 +231,7 @@ export const REPORT_COPY = {
       title: "Issue statistics",
       hint: "Select a chart item to filter the issue table.",
       severity: "By severity",
-      topRules: "Most frequent checks",
+      topRules: "Most common issues",
       owners: "By owner",
       lifecycle: "By lifecycle",
       templates: "Affected page templates",
@@ -236,31 +239,32 @@ export const REPORT_COPY = {
       noData: "No issues to chart.",
       filterBy: "Filter by",
     },
-    history: { title: "Local scan history", hint: "Issue trends from snapshots stored on this device.", chartLabel: "Issue trend across runs.", runs: "Runs", pages: "Latest pages", newIssues: "New issues", resolvedIssues: "Resolved issues", sitemapUrls: "Sitemap URLs", maxDepth: "Maximum crawl depth" },
-    tabs: { current: "Current / all", new: "New", ongoing: "Ongoing", resolved: "Resolved", unchanged: "Unchanged" },
+    history: { title: "Local scan history", hint: "Issue counts across scans saved on this device.", chartLabel: "Issue trend across runs.", runs: "Runs", pages: "Pages in last scan", newIssues: "New issues", resolvedIssues: "Resolved issues", sitemapUrls: "Sitemap URLs", maxDepth: "Maximum crawl depth" },
+    tabs: { current: "Current", new: "New", ongoing: "Ongoing", resolved: "Resolved", unchanged: "Unchanged" },
     filters: { search: "URL or text", searchPlaceholder: "URL, check, or message", severity: "Severity", rule: "Check", template: "Page template", owner: "Owner", rows: "Rows" },
     all: { severity: "All severities", rule: "All checks", template: "All templates", owner: "All owners" },
     severities: { error: "Error", warning: "Warning", info: "Info" },
     owners: { seo: "SEO", content: "Content", developer: "Developer" },
     rows: { 100: "100 per page", 250: "250 per page", 500: "500 per page" },
-    guide: { error: "Errors", errorText: "need attention first.", warning: "Warnings", warningText: "are important improvements.", info: "Info", infoText: "is useful context.", score: "No opaque SEO score is used." },
     exportCsv: "Export CSV",
     previous: "Previous",
     next: "Next",
-    table: { severity: "Severity", lifecycle: "Lifecycle", ruleOwner: "Check / owner", page: "Page", finding: "What was found", change: "Change", before: "Before", evidence: "Evidence / after", remediation: "Remediation", fingerprint: "Fingerprint" },
+    table: { severity: "Severity", lifecycle: "Lifecycle", ruleOwner: "Check / owner", page: "Page", finding: "What was found", change: "Change", before: "Before", evidence: "Current evidence", remediation: "Remediation", fingerprint: "Fingerprint" },
     empty: { cleanTitle: "No SEO issues found", cleanMessage: "The scanned pages passed all current checks.", filteredTitle: "No matching issues", filteredMessage: "Try a different lifecycle tab or clear the selected filters.", clear: "Clear filters" },
     lifecycle: { current: "Current", new: "New", ongoing: "Ongoing", resolved: "Resolved", unchanged: "Unchanged" },
     notPresent: "Not present",
     page: "Page",
     of: "of",
-    issue: "issue",
-    issues: "issues",
+    counts: {
+      error: ["error", "errors"], warning: ["warning", "warnings"], info: ["notice", "notices"],
+      page: ["page", "pages"], issue: ["issue", "issues"], metric: ["metric", "metrics"],
+    },
     docs: "docs",
     footer: "Last updated",
   },
   uk: {
     language: "Мова",
-    titles: { partial: "Звіт часткового SEO-сканування", check: "Звіт про SEO-регресії", scan: "Базовий SEO-аудит" },
+    titles: { partial: "Звіт про часткове SEO-сканування", check: "Звіт про SEO-регресії", scan: "Базовий SEO-аудит" },
     generated: "Створено",
     engine: "Рушій",
     rules: "Правила",
@@ -269,15 +273,15 @@ export const REPORT_COPY = {
     partialMessage: "Звіт містить уже збережені сторінки. Запустіть ту саму команду ще раз, щоб продовжити без повторних запитів.",
     incompleteTitle: "Неповне порівняння.",
     incompleteMessage: "Показано регресії на перевірених сторінках, але неперевірені сторінки не позначено як відсутні чи виправлені.",
-    previewTitle: "Порівняння production і preview.",
-    production: "Production",
-    preview: "Preview",
+    previewTitle: "Порівняння основної й тестової версій сайту.",
+    production: "Основна версія",
+    preview: "Тестова версія",
     cards: { pages: "Перевірено сторінок", error: "Помилки", warning: "Попередження", info: "Інформація", affected: "Сторінки з проблемами" },
     analytics: {
       title: "Статистика проблем",
-      hint: "Оберіть елемент графіка, щоб відфільтрувати таблицю проблем.",
+      hint: "Виберіть елемент діаграми, щоб відфільтрувати проблеми.",
       severity: "За важливістю",
-      topRules: "Найчастіші перевірки",
+      topRules: "Найпоширеніші проблеми",
       owners: "За відповідальними",
       lifecycle: "За станом",
       templates: "Шаблони сторінок із проблемами",
@@ -285,25 +289,27 @@ export const REPORT_COPY = {
       noData: "Немає проблем для відображення.",
       filterBy: "Фільтрувати за",
     },
-    history: { title: "Локальна історія сканувань", hint: "Динаміка проблем зі snapshot-файлів, збережених на цьому пристрої.", chartLabel: "Динаміка проблем за запусками.", runs: "Запуски", pages: "Сторінок востаннє", newIssues: "Нові проблеми", resolvedIssues: "Виправлені проблеми", sitemapUrls: "URL у sitemap", maxDepth: "Максимальна глибина" },
-    tabs: { current: "Поточні / усі", new: "Нові", ongoing: "Тривають", resolved: "Виправлені", unchanged: "Без змін" },
+    history: { title: "Локальна історія сканувань", hint: "Як змінювалася кількість проблем між скануваннями на цьому пристрої.", chartLabel: "Динаміка проблем за запусками.", runs: "Запуски", pages: "Сторінок за останнє сканування", newIssues: "Нові проблеми", resolvedIssues: "Виправлені проблеми", sitemapUrls: "URL у карті сайту", maxDepth: "Максимальна глибина" },
+    tabs: { current: "Поточні", new: "Нові", ongoing: "Невиправлені", resolved: "Виправлені", unchanged: "Без змін" },
     filters: { search: "URL або текст", searchPlaceholder: "URL, перевірка або повідомлення", severity: "Важливість", rule: "Перевірка", template: "Шаблон сторінки", owner: "Відповідальний", rows: "Рядки" },
     all: { severity: "Усі рівні", rule: "Усі перевірки", template: "Усі шаблони", owner: "Усі відповідальні" },
     severities: { error: "Помилка", warning: "Попередження", info: "Інформація" },
     owners: { seo: "SEO", content: "Контент", developer: "Розробник" },
     rows: { 100: "100 на сторінку", 250: "250 на сторінку", 500: "500 на сторінку" },
-    guide: { error: "Помилки", errorText: "потребують першочергової уваги.", warning: "Попередження", warningText: "позначають важливі покращення.", info: "Інформація", infoText: "дає корисний контекст.", score: "Непрозора SEO-оцінка не використовується." },
     exportCsv: "Експорт CSV",
     previous: "Назад",
     next: "Далі",
-    table: { severity: "Важливість", lifecycle: "Стан", ruleOwner: "Перевірка / відповідальний", page: "Сторінка", finding: "Що знайдено", change: "Зміна", before: "Було", evidence: "Доказ / стало", remediation: "Як виправити", fingerprint: "Відбиток" },
+    table: { severity: "Важливість", lifecycle: "Стан", ruleOwner: "Перевірка / відповідальний", page: "Сторінка", finding: "Що знайдено", change: "Зміна", before: "Було", evidence: "Дані після перевірки", remediation: "Як виправити", fingerprint: "Відбиток" },
     empty: { cleanTitle: "SEO-проблем не знайдено", cleanMessage: "Перевірені сторінки пройшли всі активні перевірки.", filteredTitle: "Збігів не знайдено", filteredMessage: "Оберіть інший стан або очистьте фільтри.", clear: "Очистити фільтри" },
-    lifecycle: { current: "Поточна", new: "Нова", ongoing: "Триває", resolved: "Виправлена", unchanged: "Без змін" },
+    lifecycle: { current: "Поточна", new: "Нова", ongoing: "Невиправлена", resolved: "Виправлена", unchanged: "Без змін" },
     notPresent: "Відсутнє",
     page: "Сторінка",
     of: "з",
-    issue: "проблема",
-    issues: "проблем",
+    counts: {
+      error: ["помилка", "помилки", "помилок"], warning: ["попередження", "попередження", "попереджень"],
+      info: ["повідомлення", "повідомлення", "повідомлень"], page: ["сторінка", "сторінки", "сторінок"],
+      issue: ["проблема", "проблеми", "проблем"], metric: ["показник", "показники", "показників"],
+    },
     docs: "довідка",
     footer: "Оновлено",
   },

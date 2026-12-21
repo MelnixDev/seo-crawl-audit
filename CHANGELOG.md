@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix English and Ukrainian counts, clarify filter actions and shorten issue guidance in HTML reports.
+- Show missing robots directives and noindex changes without stray commas.
+
 ## 0.26.1 — 2026-12-21
 
 - Add 24 offline vector icons for navigation, chart labels, priority checks and filter controls.

@@ -117,7 +117,7 @@ export const filterScript = `
       }
       for(const field of active){
         const chip=filterButton(panel,label(field)+" ×",()=>{remove(field);panel.querySelector("button")?.focus({preventScroll:true})},"chip");
-        chip.setAttribute("aria-label",(uk?"Зняти ":"Remove ")+label(field));
+        chip.setAttribute("aria-label",(uk?"Прибрати фільтр «"+label(field)+"»":"Remove “"+label(field)+"” filter"));
       }
       if(active.length)filterButton(panel,uk?"Скинути всі":"Clear all",()=>{applySnapshot(null);render()});
       const count=document.createElement("strong");count.className="count";
@@ -131,7 +131,7 @@ export const filterScript = `
         const warning=document.createElement("div");warning.className="conflict";
         warning.textContent=uk?"За цими фільтрами нічого не знайдено.":"No issues match these filters.";
         const canRecover=severity.value&&rule.value&&report.issues.some(issue=>issue.rule===rule.value)&&!report.issues.some(issue=>issue.rule===rule.value&&issue.severity===severity.value);
-        if(canRecover)filterButton(warning,(uk?"Зняти ":"Remove ")+label(severity),()=>{remove(severity);if(overview&&lastFiltered.length)navigateResults()});
+        if(canRecover)filterButton(warning,(uk?"Прибрати фільтр «"+label(severity)+"»":"Remove “"+label(severity)+"” filter"),()=>{remove(severity);if(overview&&lastFiltered.length)navigateResults()});
         panel.append(warning);
       }
     }

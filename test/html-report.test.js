@@ -260,7 +260,7 @@ test("embeds deterministic interactive chart statistics", () => {
   assert.match(html, /What to fix first/);
   assert.match(html, /Що виправити спочатку/);
   assert.match(html, /Select a chart item to filter the issue table/);
-  assert.match(html, /Оберіть елемент графіка, щоб відфільтрувати таблицю проблем/);
+  assert.match(html, /Виберіть елемент діаграми, щоб відфільтрувати проблеми/);
   assert.match(html, /report\.mode==="check"\?text\.analytics\.lifecycle:text\.analytics\.owners/);
   assert.match(html, /kind==="template"/);
   assert.match(html, /button\.setAttribute\("aria-pressed"/);
@@ -464,4 +464,26 @@ test("report icons and motion are embedded and respect reduced motion", async ()
   assert.match(html, /prefers-reduced-motion:no-preference/);
   assert.match(html, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)/);
   assert.match(html, /"aria-hidden":true/);
+});
+
+test("report counts follow English and Ukrainian plural rules after a language switch", async () => {
+  const { REPORT_COPY } = await import("../packages/core/dist/report-i18n.js");
+  const html = renderHtmlReport({ pages: [], issues: [] });
+  const source = html.match(/const ukPlural=[\s\S]*?(?=const pageCopy=)/)[0];
+  const api = new Function("messages", `
+    let locale="en";
+    const copy=()=>messages[locale],number=String;
+    ${source}
+    return { counted, resultSummary, switchToUk(){locale="uk"} };
+  `)(REPORT_COPY);
+  assert.equal(api.counted(1, "warning"), "1 warning");
+  assert.equal(api.counted(3, "error"), "3 errors");
+  assert.equal(api.resultSummary(1, 1, "page"), "1 of 1 page");
+  api.switchToUk();
+  for (const [n, word] of [[0,"помилок"],[1,"помилка"],[3,"помилки"],[5,"помилок"],[11,"помилок"],[12,"помилок"],[14,"помилок"],[21,"помилка"],[22,"помилки"]]) {
+    assert.equal(api.counted(n, "error"), n + " " + word);
+  }
+  assert.equal(api.resultSummary(2, 3, "issue"), "Проблеми · 2 з 3");
+  assert.equal(api.counted(5, "warning"), "5 попереджень");
+  assert.equal(api.counted(4, "metric"), "4 показники");
 });

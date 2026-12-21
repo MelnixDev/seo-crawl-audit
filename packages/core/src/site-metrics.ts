@@ -66,7 +66,7 @@ export function buildSiteMetrics(snapshot: SnapshotV2): SiteMetrics {
     siteUrl: snapshot.siteUrl,
     observedAt,
     metrics: [
-      metric("pages.sitemap", { en: "Sitemap URLs", uk: "URL у sitemap" }, sitemapCount, observedAt),
+      metric("pages.sitemap", { en: "Sitemap URLs", uk: "URL у карті сайту" }, sitemapCount, observedAt),
       metric("pages.checked", { en: "Pages checked", uk: "Перевірено сторінок" }, pages.length, observedAt),
       metric("pages.html", { en: "HTML pages", uk: "HTML-сторінки" }, htmlPages.length, observedAt),
       metric(
@@ -87,11 +87,11 @@ export function buildSiteMetrics(snapshot: SnapshotV2): SiteMetrics {
         observedAt,
         {
           en: "Estimated from the crawlable-page ratio and sitemap size. This is not the number indexed by Google.",
-          uk: "Оцінка за часткою доступних для індексації сторінок і розміром sitemap. Це не кількість сторінок в індексі Google.",
+          uk: "Оцінка за часткою доступних для індексації сторінок і розміром карти сайту. Це не кількість сторінок в індексі Google.",
         },
       ),
-      notConnected("search.google-indexed", { en: "Indexed by Google", uk: "Проіндексовано Google" }, { id: "google-search-console", label: "Google Search Console" }, observedAt, { en: "Connect an authoritative provider to confirm this value; crawlability is not proof of indexing.", uk: "Підключіть авторитетне джерело для підтвердження; доступність для crawl не доводить індексацію." }),
-      notConnected("search.bing-indexed", { en: "Indexed by Bing", uk: "Проіндексовано Bing" }, { id: "bing-webmaster", label: "Bing Webmaster Tools" }, observedAt, { en: "Connect an authoritative provider to confirm this value.", uk: "Підключіть авторитетне джерело для підтвердження значення." }),
+      notConnected("search.google-indexed", { en: "Indexed by Google", uk: "Проіндексовано Google" }, { id: "google-search-console", label: "Google Search Console" }, observedAt, { en: "Check Google Search Console. A crawl cannot confirm indexing.", uk: "Перевірте дані в Google Search Console. Сканування не підтверджує індексацію." }),
+      notConnected("search.bing-indexed", { en: "Indexed by Bing", uk: "Проіндексовано Bing" }, { id: "bing-webmaster", label: "Bing Webmaster Tools" }, observedAt, { en: "Check Bing Webmaster Tools for the indexed page count.", uk: "Перевірте кількість проіндексованих сторінок у Bing Webmaster Tools." }),
       metric("pages.noindex", { en: "Noindex pages", uk: "Сторінки noindex" }, noindexPages.length, observedAt),
       metric("pages.robots-blocked", { en: "Blocked by robots.txt", uk: "Заблоковано robots.txt" }, pages.filter((page) => page.blockedByRobots).length, observedAt),
       metric("assets.images", { en: "Unique images", uk: "Унікальні зображення" }, images.size, observedAt),
